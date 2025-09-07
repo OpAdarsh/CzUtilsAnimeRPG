@@ -1,0 +1,373 @@
+{
+    "stat_boosters": {
+        "Common HP Boost": {
+            "id": 1,
+            "name": "Common HP Boost",
+            "description": "Permanently increases HP by 10%",
+            "effect": "stat_boost",
+            "stat": "HP",
+            "value": 10,
+            "rarity": "Common",
+            "category": "stat_booster"
+        },
+        "Common ATK Boost": {
+            "id": 2,
+            "name": "Common ATK Boost",
+            "description": "Permanently increases ATK by 10%",
+            "effect": "stat_boost",
+            "stat": "ATK",
+            "value": 10,
+            "rarity": "Common",
+            "category": "stat_booster"
+        },
+        "Common DEF Boost": {
+            "id": 3,
+            "name": "Common DEF Boost",
+            "description": "Permanently increases DEF by 10%",
+            "effect": "stat_boost",
+            "stat": "DEF",
+            "value": 10,
+            "rarity": "Common",
+            "category": "stat_booster"
+        },
+        "Common SP ATK Boost": {
+            "id": 4,
+            "name": "Common SP ATK Boost",
+            "description": "Permanently increases SP_ATK by 10%",
+            "effect": "stat_boost",
+            "stat": "SP_ATK",
+            "value": 10,
+            "rarity": "Common",
+            "category": "stat_booster"
+        },
+        "Common SP DEF Boost": {
+            "id": 5,
+            "name": "Common SP DEF Boost",
+            "description": "Permanently increases SP_DEF by 10%",
+            "effect": "stat_boost",
+            "stat": "SP_DEF",
+            "value": 10,
+            "rarity": "Common",
+            "category": "stat_booster"
+        },
+        "Common SPD Boost": {
+            "id": 6,
+            "name": "Common SPD Boost",
+            "description": "Permanently increases SPD by 10%",
+            "effect": "stat_boost",
+            "stat": "SPD",
+            "value": 10,
+            "rarity": "Common",
+            "category": "stat_booster"
+        },
+        "Rare HP Boost": {
+            "id": 7,
+            "name": "Rare HP Boost",
+            "description": "Permanently increases HP by 15%",
+            "effect": "stat_boost",
+            "stat": "HP",
+            "value": 15,
+            "rarity": "Rare",
+            "category": "stat_booster"
+        },
+        "Rare ATK Boost": {
+            "id": 8,
+            "name": "Rare ATK Boost",
+            "description": "Permanently increases ATK by 15%",
+            "effect": "stat_boost",
+            "stat": "ATK",
+            "value": 15,
+            "rarity": "Rare",
+            "category": "stat_booster"
+        },
+        "Rare DEF Boost": {
+            "id": 9,
+            "name": "Rare DEF Boost",
+            "description": "Permanently increases DEF by 15%",
+            "effect": "stat_boost",
+            "stat": "DEF",
+            "value": 15,
+            "rarity": "Rare",
+            "category": "stat_booster"
+        },
+        "Rare SP ATK Boost": {
+            "id": 10,
+            "name": "Rare SP ATK Boost",
+            "description": "Permanently increases SP_ATK by 15%",
+            "effect": "stat_boost",
+            "stat": "SP_ATK",
+            "value": 15,
+            "rarity": "Rare",
+            "category": "stat_booster"
+        },
+        "Rare SP DEF Boost": {
+            "id": 11,
+            "name": "Rare SP DEF Boost",
+            "description": "Permanently increases SP_DEF by 15%",
+            "effect": "stat_boost",
+            "stat": "SP_DEF",
+            "value": 15,
+            "rarity": "Rare",
+            "category": "stat_booster"
+        },
+        "Rare SPD Boost": {
+            "id": 12,
+            "name": "Rare SPD Boost",
+            "description": "Permanently increases SPD by 15%",
+            "effect": "stat_boost",
+            "stat": "SPD",
+            "value": 15,
+            "rarity": "Rare",
+            "category": "stat_booster"
+        },
+        "Epic HP Boost": {
+            "id": 13,
+            "name": "Epic HP Boost",
+            "description": "Permanently increases HP by 20%",
+            "effect": "stat_boost",
+            "stat": "HP",
+            "value": 20,
+            "rarity": "Epic",
+            "category": "stat_booster"
+        },
+        "Epic ATK Boost": {
+            "id": 14,
+            "name": "Epic ATK Boost",
+            "description": "Permanently increases ATK by 20%",
+            "effect": "stat_boost",
+            "stat": "ATK",
+            "value": 20,
+            "rarity": "Epic",
+            "category": "stat_booster"
+        },
+        "Epic DEF Boost": {
+            "id": 15,
+            "name": "Epic DEF Boost",
+            "description": "Permanently increases DEF by 20%",
+            "effect": "stat_boost",
+            "stat": "DEF",
+            "value": 20,
+            "rarity": "Epic",
+            "category": "stat_booster"
+        },
+        "Epic SP ATK Boost": {
+            "id": 16,
+            "name": "Epic SP ATK Boost",
+            "description": "Permanently increases SP_ATK by 20%",
+            "effect": "stat_boost",
+            "stat": "SP_ATK",
+            "value": 20,
+            "rarity": "Epic",
+            "category": "stat_booster"
+        },
+        "Epic SP DEF Boost": {
+            "id": 17,
+            "name": "Epic SP DEF Boost",
+            "description": "Permanently increases SP_DEF by 20%",
+            "effect": "stat_boost",
+            "stat": "SP_DEF",
+            "value": 20,
+            "rarity": "Epic",
+            "category": "stat_booster"
+        },
+        "Epic SPD Boost": {
+            "id": 18,
+            "name": "Epic SPD Boost",
+            "description": "Permanently increases SPD by 20%",
+            "effect": "stat_boost",
+            "stat": "SPD",
+            "value": 20,
+            "rarity": "Epic",
+            "category": "stat_booster"
+        },
+        "Mythical HP Boost": {
+            "id": 19,
+            "name": "Mythical HP Boost",
+            "description": "Permanently increases HP by 25%",
+            "effect": "stat_boost",
+            "stat": "HP",
+            "value": 25,
+            "rarity": "Mythical",
+            "category": "stat_booster"
+        },
+        "Mythical ATK Boost": {
+            "id": 20,
+            "name": "Mythical ATK Boost",
+            "description": "Permanently increases ATK by 25%",
+            "effect": "stat_boost",
+            "stat": "ATK",
+            "value": 25,
+            "rarity": "Mythical",
+            "category": "stat_booster"
+        },
+        "Mythical DEF Boost": {
+            "id": 21,
+            "name": "Mythical DEF Boost",
+            "description": "Permanently increases DEF by 25%",
+            "effect": "stat_boost",
+            "stat": "DEF",
+            "value": 25,
+            "rarity": "Mythical",
+            "category": "stat_booster"
+        },
+        "Mythical SP ATK Boost": {
+            "id": 22,
+            "name": "Mythical SP ATK Boost",
+            "description": "Permanently increases SP_ATK by 25%",
+            "effect": "stat_boost",
+            "stat": "SP_ATK",
+            "value": 25,
+            "rarity": "Mythical",
+            "category": "stat_booster"
+        },
+        "Mythical SP DEF Boost": {
+            "id": 23,
+            "name": "Mythical SP DEF Boost",
+            "description": "Permanently increases SP_DEF by 25%",
+            "effect": "stat_boost",
+            "stat": "SP_DEF",
+            "value": 25,
+            "rarity": "Mythical",
+            "category": "stat_booster"
+        },
+        "Mythical SPD Boost": {
+            "id": 24,
+            "name": "Mythical SPD Boost",
+            "description": "Permanently increases SPD by 25%",
+            "effect": "stat_boost",
+            "stat": "SPD",
+            "value": 25,
+            "rarity": "Mythical",
+            "category": "stat_booster"
+        },
+        "Legendary HP Boost": {
+            "id": 25,
+            "name": "Legendary HP Boost",
+            "description": "Permanently increases HP by 30%",
+            "effect": "stat_boost",
+            "stat": "HP",
+            "value": 30,
+            "rarity": "Legendary",
+            "category": "stat_booster"
+        },
+        "Legendary ATK Boost": {
+            "id": 26,
+            "name": "Legendary ATK Boost",
+            "description": "Permanently increases ATK by 30%",
+            "effect": "stat_boost",
+            "stat": "ATK",
+            "value": 30,
+            "rarity": "Legendary",
+            "category": "stat_booster"
+        },
+        "Legendary DEF Boost": {
+            "id": 27,
+            "name": "Legendary DEF Boost",
+            "description": "Permanently increases DEF by 30%",
+            "effect": "stat_boost",
+            "stat": "DEF",
+            "value": 30,
+            "rarity": "Legendary",
+            "category": "stat_booster"
+        },
+        "Legendary SP ATK Boost": {
+            "id": 28,
+            "name": "Legendary SP ATK Boost",
+            "description": "Permanently increases SP_ATK by 30%",
+            "effect": "stat_boost",
+            "stat": "SP_ATK",
+            "value": 30,
+            "rarity": "Legendary",
+            "category": "stat_booster"
+        },
+        "Legendary SP DEF Boost": {
+            "id": 29,
+            "name": "Legendary SP DEF Boost",
+            "description": "Permanently increases SP_DEF by 30%",
+            "effect": "stat_boost",
+            "stat": "SP_DEF",
+            "value": 30,
+            "rarity": "Legendary",
+            "category": "stat_booster"
+        },
+        "Legendary SPD Boost": {
+            "id": 30,
+            "name": "Legendary SPD Boost",
+            "description": "Permanently increases SPD by 30%",
+            "effect": "stat_boost",
+            "stat": "SPD",
+            "value": 30,
+            "rarity": "Legendary",
+            "category": "stat_booster"
+        }
+    },
+    "tickets": {
+        "Pull Ticket": {
+            "id": 31,
+            "name": "Pull Ticket",
+            "description": "Allows you to pull a character even when on cooldown",
+            "effect": "pull_ticket",
+            "value": 1,
+            "price": 50,
+            "rarity": "Common",
+            "category": "ticket"
+        }
+    },
+    "xp_items": {
+        "Candy": {
+            "id": 32,
+            "name": "Candy",
+            "description": "Instantly levels up your selected character by 1 level",
+            "effect": "instant_level",
+            "value": 1,
+            "price": 200,
+            "rarity": "Common",
+            "category": "xp"
+        },
+        "XP Booster (1hr)": {
+            "id": 33,
+            "name": "XP Booster (1hr)",
+            "description": "Doubles XP gain for 1 hour on selected character",
+            "effect": "xp_boost",
+            "value": 2,
+            "duration": 3600,
+            "price": 30,
+            "rarity": "Common",
+            "category": "xp"
+        },
+        "XP Booster (6hr)": {
+            "id": 34,
+            "name": "XP Booster (6hr)",
+            "description": "Doubles XP gain for 6 hours on selected character",
+            "effect": "xp_boost",
+            "value": 2,
+            "duration": 21600,
+            "price": 80,
+            "rarity": "Rare",
+            "category": "xp"
+        },
+        "XP Booster (12hr)": {
+            "id": 35,
+            "name": "XP Booster (12hr)",
+            "description": "Doubles XP gain for 12 hours on selected character",
+            "effect": "xp_boost",
+            "value": 2,
+            "duration": 43200,
+            "price": 120,
+            "rarity": "Rare",
+            "category": "xp"
+        }
+    },
+    "itembox": {
+        "Item Box": {
+            "id": 36,
+            "name": "Item Box",
+            "description": "Contains a random stat boosting item (common most likely, legendary very rare)",
+            "effect": "random_item",
+            "value": 1,
+            "price": 300,
+            "rarity": "Common",
+            "category": "itembox"
+        }
+    }
+}

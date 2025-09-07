@@ -1,0 +1,84 @@
+{
+    "Three Sword Style": {
+        "description": "Increases critical hit chance by 25% and damage by 15% when wielding three swords",
+        "effect": "critical_boost",
+        "crit_chance": 25,
+        "damage_boost": 15,
+        "trigger": "attack",
+        "cooldown": 0
+    },
+    "Black Leg Style": {
+        "description": "Heals 10% HP when landing critical hits with kick attacks",
+        "effect": "heal_on_crit",
+        "heal_amount": 10,
+        "trigger": "critical_hit",
+        "cooldown": 0
+    },
+    "Sniper King": {
+        "description": "25% chance to dodge attacks and counter for 150% damage with precision shots",
+        "effect": "dodge_counter",
+        "dodge_chance": 25,
+        "counter_damage": 150,
+        "trigger": "incoming_attack",
+        "cooldown": 0
+    },
+    "Rumble Ball": {
+        "description": "Transform for 3 turns, boosting all stats by 20% but exhausted afterwards",
+        "effect": "transform_boost",
+        "duration": 3,
+        "stat_boost": 20,
+        "trigger": "manual",
+        "cooldown": 5
+    },
+    "Nine-Tails Chakra": {
+        "description": "Boosts SP_ATK by 50% when HP drops below 50%, chakra overflows in crisis",
+        "effect": "low_hp_boost",
+        "stat": "SP_ATK",
+        "boost": 50,
+        "hp_threshold": 50,
+        "trigger": "low_hp",
+        "cooldown": 0
+    },
+    "Sharingan": {
+        "description": "30% critical hit chance and can predict enemy moves to counter them",
+        "effect": "prediction",
+        "crit_chance": 30,
+        "prediction_chance": 25,
+        "trigger": "passive",
+        "cooldown": 0
+    },
+    "Super Saiyan": {
+        "description": "Transform to double ATK and SP_ATK for 4 turns with golden aura",
+        "effect": "super_saiyan",
+        "atk_multiplier": 2,
+        "sp_atk_multiplier": 2,
+        "duration": 4,
+        "trigger": "manual",
+        "cooldown": 6
+    },
+    "Rubber Body": {
+        "description": "Immune to blunt attacks and can stretch limbs for extended reach",
+        "effect": "immunity",
+        "immune_to": ["blunt", "physical"],
+        "reach_bonus": 25,
+        "trigger": "passive",
+        "cooldown": 0
+    },
+    "Hollow Mask": {
+        "description": "Hollow form: +35% all stats but 10% chance to lose control each turn",
+        "effect": "hollow_form",
+        "stat_boost": 35,
+        "control_loss_chance": 10,
+        "duration": 5,
+        "trigger": "manual",
+        "cooldown": 4
+    },
+    "One Punch": {
+        "description": "First serious attack has 50% chance to instantly KO enemy regardless of HP",
+        "effect": "one_punch",
+        "instant_ko_chance": 50,
+        "uses": 1,
+        "trigger": "serious_mode",
+        "cooldown": 0
+    }
+}

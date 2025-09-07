@@ -1,0 +1,104 @@
+{
+    "ranks": [
+        {
+            "name": "Rookie",
+            "min_points": 0,
+            "max_points": 99,
+            "color": "#95a5a6",
+            "battle_reward_min": 20,
+            "battle_reward_max": 30,
+            "icon": "🛡️",
+            "description": "Starting rank for new fighters"
+        },
+        {
+            "name": "Bronze Fighter",
+            "min_points": 100,
+            "max_points": 249,
+            "color": "#CD7F32",
+            "battle_reward_min": 25,
+            "battle_reward_max": 35,
+            "icon": "⚔️",
+            "description": "Learning the basics of combat"
+        },
+        {
+            "name": "Silver Warrior",
+            "min_points": 250,
+            "max_points": 499,
+            "color": "#C0C0C0",
+            "battle_reward_min": 30,
+            "battle_reward_max": 40,
+            "icon": "⚔️",
+            "description": "Competent fighter with growing skills"
+        },
+        {
+            "name": "Gold Champion",
+            "min_points": 500,
+            "max_points": 799,
+            "color": "#FFD700",
+            "battle_reward_min": 35,
+            "battle_reward_max": 45,
+            "icon": "🏆",
+            "description": "Skilled champion recognized by many"
+        },
+        {
+            "name": "Platinum Master",
+            "min_points": 800,
+            "max_points": 1199,
+            "color": "#E5E4E2",
+            "battle_reward_min": 40,
+            "battle_reward_max": 50,
+            "icon": "💎",
+            "description": "Master-level fighter with exceptional technique"
+        },
+        {
+            "name": "Diamond Elite",
+            "min_points": 1200,
+            "max_points": 1699,
+            "color": "#B9F2FF",
+            "battle_reward_min": 45,
+            "battle_reward_max": 55,
+            "icon": "💎",
+            "description": "Elite fighter among the strongest"
+        },
+        {
+            "name": "Legendary Hero",
+            "min_points": 1700,
+            "max_points": 2499,
+            "color": "#FF6347",
+            "battle_reward_min": 50,
+            "battle_reward_max": 65,
+            "icon": "🌟",
+            "description": "Legendary status achieved through countless battles"
+        },
+        {
+            "name": "Mythic Legend",
+            "min_points": 2500,
+            "max_points": 3999,
+            "color": "#9932CC",
+            "battle_reward_min": 60,
+            "battle_reward_max": 80,
+            "icon": "⭐",
+            "description": "Mythical fighter of incredible power"
+        },
+        {
+            "name": "Divine Warrior",
+            "min_points": 4000,
+            "max_points": 9999,
+            "color": "#FFD700",
+            "battle_reward_min": 75,
+            "battle_reward_max": 100,
+            "icon": "👑",
+            "description": "Divine level power transcending mortal limits"
+        },
+        {
+            "name": "Omnipotent God",
+            "min_points": 10000,
+            "max_points": 999999,
+            "color": "#FF1493",
+            "battle_reward_min": 90,
+            "battle_reward_max": 120,
+            "icon": "🔮",
+            "description": "Ultimate rank reserved for the strongest beings in existence"
+        }
+    ]
+}
