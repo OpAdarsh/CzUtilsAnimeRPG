@@ -6,7 +6,6 @@ import asyncio
 import json
 import aiosqlite
 from utils.embeds import create_error_embed
-# --- FIX: Import necessary db functions and constants ---
 from db_manager import get_player, get_player_team, DATABASE_PATH
 from utils.helpers import get_character_by_id
 
@@ -15,7 +14,7 @@ class CzCog(commands.Cog):
         self.bot = bot
         self.api_key = os.getenv("GEMINI_API_KEY")
         self.admin_id = os.getenv("ADMIN_ID")
-        self.characters = characters_data # Storing for context building
+        self.characters = characters_data 
         self.api_url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key={self.api_key}"
         
         game_data_context = self.prepare_game_data_context(characters_data, attacks_data, items_data, abilities_data)
@@ -85,21 +84,19 @@ Analyze the developer's request. If it's for information, answer factually. If i
 """
 
     def prepare_game_data_context(self, characters, attacks, items, abilities):
-        context = "Characters:\n"
-        for name, data in characters.items():
-            stats = f"ATK:{data['ATK']}, DEF:{data['DEF']}, SP_ATK:{data['SP_ATK']}, SP_DEF:{data['SP_DEF']}, SPD:{data['SPD']}, HP:{data['HP']}"
-            context += f"- {name}: Type={data['AttackType']}, Rarity={data['Rarity']}, Stats=[{stats}], Ability='{data['Ability']}'\n"
-        context += "\nMoves:\n"
-        for char_id, attack_info in attacks.get('character_attacks', {}).items():
-            for move in attack_info.get('attacks', []):
-                effect_desc = json.dumps(move.get('effect', {}))
-                priority_text = ", Priority=True" if move.get('priority') else ""
-                context += f"- {move['name']}: Power={move.get('power', 0)}, Accuracy={move.get('accuracy', 100)}, Effect={effect_desc}{priority_text}\n"
-        context += "\nItems:\n"
-        for category in items.values():
-            for item in category.values():
-                context += f"- {item['name']}: {item['description']}\n"
-        return context
+        """Summarizes game data to reduce token usage while providing context."""
+        num_characters = len(characters)
+        series_list = sorted(list(set(data['Series'] for data in characters.values())))
+        num_moves = sum(len(v.get('attacks', [])) for v in attacks.get('character_attacks', {}).values())
+        num_items = sum(len(v) for v in items.values())
+        
+        context = f"""
+- **Characters**: There are over {num_characters} characters from series like {', '.join(series_list[:3])}, etc. They have rarities from Common to Divine and six main stats (ATK, DEF, etc.).
+- **Moves**: There are over {num_moves} unique moves. Moves have power, accuracy, a type (Physical/Special), and can have effects like stat buffs/debuffs or status conditions (burn, freeze).
+- **Items**: There are over {num_items} items, including stat boosters, XP items, and tickets to bypass cooldowns.
+- **Abilities**: Characters have passive abilities that can boost stats, grant immunities, or trigger effects during battle.
+"""
+        return context.strip()
 
     @commands.command(name='cz')
     @commands.cooldown(1, 10, commands.BucketType.user)
@@ -151,10 +148,8 @@ Analyze the developer's request. If it's for information, answer factually. If i
                             if not text:
                                 return await ctx.send(embed=create_error_embed("AI Error", "The AI returned an empty response. Please try again."))
                             
-                            # --- NEW: Command Execution Logic for Admins ---
                             if is_admin:
                                 try:
-                                    # Clean up potential markdown code block
                                     if text.startswith("```json"):
                                         text = text.strip("```json\n").strip("```")
                                     
@@ -180,14 +175,11 @@ Analyze the developer's request. If it's for information, answer factually. If i
                                             else:
                                                 processed_args.append(arg)
                                         
-                                        # Execute the command on behalf of the admin
                                         await command(ctx, *processed_args)
-                                        return # Stop further execution
+                                        return
                                 except (json.JSONDecodeError, AttributeError, TypeError):
-                                    # If it's not a valid JSON command, fall through to treat it as a normal text response
                                     pass
 
-                            # Default behavior for non-admins or non-JSON responses
                             embed = discord.Embed(title="CzUtils Game Master", description=text, color=0x4A90E2)
                             await ctx.reply(embed=embed, mention_author=False)
                         else:
@@ -202,4 +194,3 @@ Analyze the developer's request. If it's for information, answer factually. If i
 async def setup(bot):
     from data import CHARACTERS, ATTACKS, ITEMS, ABILITIES
     await bot.add_cog(CzCog(bot, CHARACTERS, ATTACKS, ITEMS, ABILITIES))
-

@@ -88,7 +88,7 @@ class CharacterCog(commands.Cog):
         )
         await ctx.send(embed=embed)
 
-    @commands.command(name='list')
+    @commands.command(name='list', aliases=['charinfo'])
     async def list_all_characters(self, ctx, *args):
         """Shows all characters, with optional filters for rarity or name/ID search."""
         rarity_filters = []
@@ -132,6 +132,12 @@ class CharacterCog(commands.Cog):
         if not filtered_list:
             return await ctx.send(embed=create_error_embed("No Results Found", "No characters match your specified filters or search term."))
         
+        # If there's exactly one match and it's from a name search (not rarity filter), show detailed character info
+        if len(filtered_list) == 1 and search_query and not rarity_filters:
+            character = filtered_list[0]
+            embed = create_base_character_info_embed(character, self.abilities)
+            return await ctx.send(embed=embed)
+        
         # Sort the final list and display it
         sorted_data = sorted(filtered_list, key=lambda c: c['id'])
         
@@ -151,4 +157,3 @@ class CharacterCog(commands.Cog):
 async def setup(bot):
     from data import CHARACTERS, ABILITIES, ATTACKS
     await bot.add_cog(CharacterCog(bot, CHARACTERS, ABILITIES, ATTACKS))
-

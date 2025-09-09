@@ -62,15 +62,32 @@ def create_success_embed(title, description):
     return discord.Embed(title=f"✅ {title}", description=description, color=0x2ecc71)
 
 def create_purchase_embed(item, quantity, total_cost, rewards=None):
-    """Create purchase confirmation embed"""
+    """Create purchase confirmation embed with field value length safety"""
     embed = discord.Embed(
         title="Purchase Successful!",
         description=f"You bought **{quantity}x {item['name']}** for **{format_number(total_cost)}** coins.",
         color=0x2ecc71
     )
     if rewards:
-        reward_text = "\n".join([f"• {r['name']} ({r['rarity']})" for r in rewards])
-        embed.add_field(name="🎁 Item Box Rewards", value=reward_text, inline=False)
+        lines = [f"• {r['name']} ({r['rarity']})" for r in rewards]
+        # Chunk lines so each field value <= 1024 characters
+        chunk = []
+        current_len = 0
+        part = 1
+        for line in lines:
+            # +1 for newline if needed
+            projected = current_len + (1 if chunk else 0) + len(line)
+            if projected > 1024:
+                embed.add_field(name=f"🎁 Item Box Rewards (Part {part})", value="\n".join(chunk), inline=False)
+                part += 1
+                chunk = [line]
+                current_len = len(line)
+            else:
+                chunk.append(line)
+                current_len = projected
+        if chunk:
+            name = f"🎁 Item Box Rewards (Part {part})" if part > 1 else "🎁 Item Box Rewards"
+            embed.add_field(name=name, value="\n".join(chunk), inline=False)
     embed.set_footer(text="Items have been added to your inventory!")
     return embed
 
@@ -87,7 +104,6 @@ def create_character_info_embed(character, level, current_xp, xp_needed, iv_perc
 
     stats = calculate_character_stats(character, level, individual_ivs, equipped_item_id)
     
-    # --- FIX: Group stats into two fields for better mobile layout ---
     physical_stats_value = (
         f"**HP:** {stats['hp']} `({individual_ivs.get('hp_iv', 0)}/31)`\n"
         f"**ATK:** {stats['atk']} `({individual_ivs.get('attack_iv', 0)}/31)`\n"
@@ -136,7 +152,6 @@ def create_base_character_info_embed(character, abilities_data):
         color=color
     )
 
-    # --- FIX: Group stats into two fields for better mobile layout ---
     physical_stats_value = (
         f"**HP:** {character.get('HP', 0)}\n"
         f"**ATK:** {character.get('ATK', 0)}\n"
@@ -188,7 +203,7 @@ def create_profile_embed(user, player_data, char_count, rank_info):
 def create_help_embed():
     """Create main help embed for the button-based help system."""
     embed = discord.Embed(
-        title="CZutils",
+        title="Czutils",
         description="Welcome to the ultimate anime character collection game!\nUse the buttons below to explore command categories.",
         color=0x3498db
     )
@@ -196,35 +211,46 @@ def create_help_embed():
         name="Quick Start",
         value="• Use `!pull` to get your first character\n"
               "• Use `!select <id>` to set your active character\n"
-              "• Use `!shop` to buy items and upgrades",
+              "• Use `!shop` to buy items and upgrades\n"
+              "• Use `!vote` to claim rewards for voting on top.gg",
         inline=False
     )
     return embed
 
 def create_battle_embed(player1, player2, log, title="⚔️ BATTLE ⚔️", color=0x9b59b6):
-    """Creates a standardized battle embed with status and stat stage display."""
+    """Creates an improved, standardized battle embed with more visual information."""
     embed = discord.Embed(title=title, color=color)
     
-    p1_char, p2_char = player1.active_character, player2.active_character
+    p1_char = player1.active_character
+    
+    # Set the embed's thumbnail to the player's active character for a more dynamic look
+    p1_image_url = p1_char.base_data.get('image_url')
+    if p1_image_url and isinstance(p1_image_url, str) and p1_image_url.startswith('http'):
+        embed.set_thumbnail(url=p1_image_url)
 
-    def get_character_field_value(c):
-        if c.max_hp <= 0: hp_bar = '🟥' * 10
+    def get_character_field_value(player_obj):
+        """Helper to format the display for an active character in battle."""
+        char = player_obj.active_character
+        
+        # Build the HP bar
+        if char.max_hp <= 0:
+            hp_bar = '🟥' * 10
         else:
-            current_hp_display = max(0, c.current_hp)
-            filled_percentage = current_hp_display / c.max_hp
+            filled_percentage = max(0, char.current_hp) / char.max_hp
             filled_blocks = int(filled_percentage * 10)
             hp_bar = '🟩' * filled_blocks + '🟥' * (10 - filled_blocks)
         
-        value = f"{hp_bar} {max(0, c.current_hp)}/{c.max_hp}"
+        value = f"{hp_bar} {max(0, char.current_hp)}/{char.max_hp}"
 
+        # Build the status and stat stage display line
         status_parts = []
-        status_emoji_map = {'burn': '🔥', 'poison': '🧪', 'paralyze': '⚡', 'sleep': '💤', 'freeze': '🧊'}
-        if c.status_condition:
-            emoji = status_emoji_map.get(c.status_condition, '❗')
+        status_emoji_map = {'burn': '🔥', 'poison': '🧪', 'paralyze': '⚡', 'sleep': '💤', 'freeze': '🧊', 'petrified': '🗿'}
+        if char.status_condition:
+            emoji = status_emoji_map.get(char.status_condition, '❗')
             status_parts.append(f"[{emoji}]")
 
         stage_map = {'attack': 'ATK', 'defense': 'DEF', 'sp_attack': 'SP.A', 'sp_defense': 'SP.D', 'speed': 'SPD'}
-        for stat, stage in c.stat_stages.items():
+        for stat, stage in char.stat_stages.items():
             if stage > 0:
                 status_parts.append(f"{stage_map.get(stat, '')}↑{stage}")
             elif stage < 0:
@@ -235,24 +261,30 @@ def create_battle_embed(player1, player2, log, title="⚔️ BATTLE ⚔️", col
             
         return value
 
+    # Count remaining conscious characters for each player
+    p1_remaining = sum(1 for char in player1.team if char.current_hp > 0)
+    p2_remaining = sum(1 for char in player2.team if char.current_hp > 0)
+
     p1_name = player1.member.display_name if hasattr(player1.member, 'display_name') else str(player1.member)
     p2_name = player2.member.display_name if hasattr(player2.member, 'display_name') else str(player2.member)
     
+    # Add fields for each player, including the count of remaining characters in the title
     embed.add_field(
-        name=f"{p1_name}'s {p1_char.name} (Lv. {p1_char.level})",
-        value=get_character_field_value(p1_char),
+        name=f"{p1_name}'s {p1_char.name} (Lv. {p1_char.level}) | {p1_remaining}/{len(player1.team)} Remaining",
+        value=get_character_field_value(player1),
         inline=True
     )
     embed.add_field(
-        name=f"{p2_name}'s {p2_char.name} (Lv. {p2_char.level})",
-        value=get_character_field_value(p2_char),
+        name=f"{p2_name}'s {player2.active_character.name} (Lv. {player2.active_character.level}) | {p2_remaining}/{len(player2.team)} Remaining",
+        value=get_character_field_value(player2),
         inline=True
     )
 
-    log_text = "\n".join(log[-8:])
+    # Format and add the battle log, now showing more lines
+    log_text = "\n".join(log[-10:])
     embed.add_field(
         name="📜 Battle Log",
-        value=f"```\n{log_text}\n```" if log_text else "```\nThe battle is starting!\n```",
+        value=f"```md\n{log_text}\n```" if log_text else "```\nThe battle is starting!\n```",
         inline=False
     )
     return embed

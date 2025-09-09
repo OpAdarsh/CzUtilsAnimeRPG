@@ -1,84 +1,871 @@
 {
     "Three Sword Style": {
-        "description": "Increases critical hit chance by 25% and damage by 15% when wielding three swords",
-        "effect": "critical_boost",
-        "crit_chance": 25,
-        "damage_boost": 15,
-        "trigger": "attack",
-        "cooldown": 0
+        "description": "Increases own ATK by 10% and critical hit chance by 8%",
+        "effect": "stat_boost_and_crit",
+        "stat_boosts": {"attack": 10},
+        "crit_chance": 8,
+        "trigger": "passive"
     },
     "Black Leg Style": {
-        "description": "Heals 10% HP when landing critical hits with kick attacks",
-        "effect": "heal_on_crit",
-        "heal_amount": 10,
-        "trigger": "critical_hit",
-        "cooldown": 0
+        "description": "Increases own SPD by 8% and burn chance by 15%",
+        "effect": "stat_boost_and_status",
+        "stat_boosts": {"speed": 8},
+        "status_chance": {"burn": 15},
+        "trigger": "passive"
     },
     "Sniper King": {
-        "description": "25% chance to dodge attacks and counter for 150% damage with precision shots",
-        "effect": "dodge_counter",
-        "dodge_chance": 25,
-        "counter_damage": 150,
-        "trigger": "incoming_attack",
-        "cooldown": 0
+        "description": "Increases own accuracy by 15% and SP_ATK by 6%",
+        "effect": "accuracy_and_stat_boost",
+        "accuracy_boost": 15,
+        "stat_boosts": {"sp_attack": 6},
+        "trigger": "passive"
     },
     "Rumble Ball": {
-        "description": "Transform for 3 turns, boosting all stats by 20% but exhausted afterwards",
-        "effect": "transform_boost",
-        "duration": 3,
-        "stat_boost": 20,
-        "trigger": "manual",
-        "cooldown": 5
+        "description": "Increases own HP by 7% and transformation abilities",
+        "effect": "hp_boost",
+        "stat_boosts": {"hp": 7},
+        "trigger": "passive"
+    },
+    "Cyborg Enhancement": {
+        "description": "Increases own DEF by 9% and mechanical attack power",
+        "effect": "defense_boost",
+        "stat_boosts": {"defense": 9},
+        "trigger": "passive"
+    },
+    "Soul Power": {
+        "description": "Increases own SPD by 7% and freeze chance by 10%",
+        "effect": "stat_boost_and_status",
+        "stat_boosts": {"speed": 7},
+        "status_chance": {"freeze": 10},
+        "trigger": "passive"
+    },
+    "Fish-Man Karate": {
+        "description": "Increases own ATK by 8% when fighting near water",
+        "effect": "conditional_stat_boost",
+        "stat_boosts": {"attack": 8},
+        "trigger": "passive"
+    },
+    "Gum-Gum Fruit": {
+        "description": "Immune to blunt attacks and 15% chance to stretch-counter",
+        "effect": "immunity_and_counter",
+        "immunities": ["blunt", "physical"],
+        "counter_chance": 15,
+        "trigger": "passive"
+    },
+    "Conqueror's Haki": {
+        "description": "20% chance to stun weaker opponents with presence",
+        "effect": "intimidation",
+        "stun_chance": 20,
+        "trigger": "turn_start"
+    },
+    "Quake-Quake Fruit": {
+        "description": "Earthquake attacks that hit multiple enemies",
+        "effect": "multi_hit",
+        "trigger": "attack"
+    },
+    "World's Greatest Swordsman": {
+        "description": "Critical hit chance increased by 25%",
+        "effect": "crit_boost",
+        "crit_chance": 25,
+        "trigger": "passive"
+    },
+    "Strongest Creature": {
+        "description": "Takes 20% less damage from all attacks",
+        "effect": "damage_reduction",
+        "damage_reduction": 20,
+        "trigger": "incoming_damage"
+    },
+    "Soul-Soul Fruit": {
+        "description": "Can manipulate souls and create powerful homies",
+        "effect": "soul_manipulation",
+        "trigger": "special"
+    },
+    "Dark-Dark Fruit": {
+        "description": "Absorbs 10% of enemy attacks as HP",
+        "effect": "damage_absorption",
+        "absorption_rate": 10,
+        "trigger": "incoming_damage"
+    },
+    "Magma-Magma Fruit": {
+        "description": "Fire attacks deal 15% more damage and burn",
+        "effect": "fire_enhancement",
+        "damage_boost": 15,
+        "status_chance": {"burn": 100},
+        "trigger": "fire_attack"
+    },
+    "Light-Light Fruit": {
+        "description": "SPD increases by 20% and light-speed attacks",
+        "effect": "speed_boost",
+        "stat_boosts": {"speed": 20},
+        "trigger": "passive"
+    },
+    "Ice-Ice Fruit": {
+        "description": "Freezes enemies and increases DEF by 10%",
+        "effect": "stat_boost_and_status",
+        "stat_boosts": {"defense": 10},
+        "status_chance": {"freeze": 25},
+        "trigger": "passive"
+    },
+    "String-String Fruit": {
+        "description": "Can control enemies and deal multi-hit attacks",
+        "effect": "control_and_multi_hit",
+        "control_chance": 15,
+        "trigger": "attack"
+    },
+    "Sand-Sand Fruit": {
+        "description": "Drains enemy HP and creates sandstorms",
+        "effect": "hp_drain",
+        "drain_rate": 5,
+        "trigger": "turn_end"
+    },
+    "Lightning-Lightning Fruit": {
+        "description": "Paralyzes enemies and chain lightning",
+        "effect": "paralyze_and_chain",
+        "status_chance": {"paralyze": 30},
+        "trigger": "attack"
     },
     "Nine-Tails Chakra": {
-        "description": "Boosts SP_ATK by 50% when HP drops below 50%, chakra overflows in crisis",
-        "effect": "low_hp_boost",
-        "stat": "SP_ATK",
-        "boost": 50,
-        "hp_threshold": 50,
-        "trigger": "low_hp",
-        "cooldown": 0
+        "description": "Increases own SP_ATK by 10% and chakra regeneration",
+        "effect": "stat_boost",
+        "stat_boosts": {"sp_attack": 10},
+        "trigger": "passive"
     },
     "Sharingan": {
-        "description": "30% critical hit chance and can predict enemy moves to counter them",
-        "effect": "prediction",
-        "crit_chance": 30,
-        "prediction_chance": 25,
-        "trigger": "passive",
-        "cooldown": 0
+        "description": "Increases own accuracy by 12% and critical hit chance by 8%",
+        "effect": "accuracy_and_crit",
+        "accuracy_boost": 12,
+        "crit_chance": 8,
+        "trigger": "passive"
+    },
+    "Medical Ninjutsu": {
+        "description": "Heals 5% HP per turn and increases team healing",
+        "effect": "regeneration",
+        "heal_per_turn": 5,
+        "trigger": "turn_end"
+    },
+    "Copy Ninja": {
+        "description": "Can copy opponent's last used technique with 25% chance",
+        "effect": "move_copy",
+        "copy_chance": 25,
+        "trigger": "opponent_attack"
+    },
+    "Mangekyou Sharingan": {
+        "description": "Reduces opponent's SP_DEF by 10% with genjutsu",
+        "effect": "stat_debuff",
+        "stat_debuffs": {"sp_defense": -10},
+        "trigger": "battle_start"
+    },
+    "Eternal Mangekyou": {
+        "description": "Increases all stats by 5% when below 50% HP",
+        "effect": "low_hp_boost",
+        "stat_boosts": {"all": 5},
+        "hp_threshold": 50,
+        "trigger": "low_hp"
+    },
+    "Sand Shield": {
+        "description": "Automatically blocks 15% of incoming physical damage",
+        "effect": "physical_damage_reduction",
+        "damage_reduction": 15,
+        "trigger": "incoming_physical"
+    },
+    "Eight Gates": {
+        "description": "Increases ATK and SPD by 15% but takes 3% HP damage per turn",
+        "effect": "berserker",
+        "stat_boosts": {"attack": 15, "speed": 15},
+        "hp_cost_per_turn": 3,
+        "trigger": "passive"
+    },
+    "Byakugan": {
+        "description": "Increases accuracy by 20% and can see opponent's chakra points",
+        "effect": "accuracy_boost",
+        "accuracy_boost": 20,
+        "trigger": "passive"
+    },
+    "Flying Thunder God": {
+        "description": "30% chance to teleport and counter-attack",
+        "effect": "teleport_counter",
+        "counter_chance": 30,
+        "trigger": "incoming_attack"
+    },
+    "Sage Mode": {
+        "description": "Increases SP_ATK by 15% and enhances sensory abilities",
+        "effect": "sage_enhancement",
+        "stat_boosts": {"sp_attack": 15},
+        "trigger": "passive"
+    },
+    "Body Switching": {
+        "description": "Can revive with 50% HP once per battle",
+        "effect": "revival",
+        "revival_hp_percent": 50,
+        "uses": 1,
+        "trigger": "on_death"
+    },
+    "Hundred Healings": {
+        "description": "Regenerates 8% HP per turn and boosts strength",
+        "effect": "enhanced_regeneration",
+        "heal_per_turn": 8,
+        "stat_boosts": {"attack": 5},
+        "trigger": "passive"
+    },
+    "Six Paths": {
+        "description": "Can use multiple abilities and Rinnegan powers",
+        "effect": "multi_ability",
+        "stat_boosts": {"sp_attack": 8, "sp_defense": 8},
+        "trigger": "passive"
+    },
+    "Kamui": {
+        "description": "Can phase through attacks with 25% chance",
+        "effect": "phase",
+        "phase_chance": 25,
+        "trigger": "incoming_attack"
     },
     "Super Saiyan": {
-        "description": "Transform to double ATK and SP_ATK for 4 turns with golden aura",
-        "effect": "super_saiyan",
-        "atk_multiplier": 2,
-        "sp_atk_multiplier": 2,
-        "duration": 4,
-        "trigger": "manual",
-        "cooldown": 6
+        "description": "Increases all stats by 8% when health drops below 30%",
+        "effect": "transformation",
+        "stat_boosts": {"all": 8},
+        "hp_threshold": 30,
+        "trigger": "low_hp"
     },
-    "Rubber Body": {
-        "description": "Immune to blunt attacks and can stretch limbs for extended reach",
-        "effect": "immunity",
-        "immune_to": ["blunt", "physical"],
-        "reach_bonus": 25,
-        "trigger": "passive",
-        "cooldown": 0
+    "Saiyan Pride": {
+        "description": "Increases ATK by 10% when fighting stronger opponents",
+        "effect": "pride_boost",
+        "stat_boosts": {"attack": 10},
+        "trigger": "conditional"
+    },
+    "Hidden Power": {
+        "description": "Increases SP_ATK by 15% when protecting allies",
+        "effect": "protective_boost",
+        "stat_boosts": {"sp_attack": 15},
+        "trigger": "conditional"
+    },
+    "Regeneration": {
+        "description": "Heals 8% HP per turn and can regrow lost limbs",
+        "effect": "strong_regeneration",
+        "heal_per_turn": 8,
+        "trigger": "turn_end"
+    },
+    "Future Sight": {
+        "description": "Increases evasion by 12% and can predict enemy moves",
+        "effect": "precognition",
+        "dodge_chance": 12,
+        "accuracy_boost": 8,
+        "trigger": "passive"
+    },
+    "Final Form": {
+        "description": "Increases SP_ATK by 10% and unlocks transformation stages",
+        "effect": "form_evolution",
+        "stat_boosts": {"sp_attack": 10},
+        "trigger": "passive"
+    },
+    "Perfect Form": {
+        "description": "Absorbs 5% damage as HP and gains enemy abilities",
+        "effect": "perfect_absorption",
+        "absorption_rate": 5,
+        "trigger": "incoming_damage"
+    },
+    "Absorption": {
+        "description": "Can absorb fallen enemies to gain 10% of their stats",
+        "effect": "stat_absorption",
+        "absorption_rate": 10,
+        "trigger": "enemy_defeat"
+    },
+    "Meditation": {
+        "description": "Increases DEF by 10% and gains focus stacks over time",
+        "effect": "focus_meditation",
+        "stat_boosts": {"defense": 10},
+        "trigger": "passive"
+    },
+    "Destruction": {
+        "description": "Has 20% chance to instantly defeat enemies below 25% HP",
+        "effect": "execute",
+        "execute_chance": 20,
+        "hp_threshold": 25,
+        "trigger": "attack"
     },
     "Hollow Mask": {
-        "description": "Hollow form: +35% all stats but 10% chance to lose control each turn",
-        "effect": "hollow_form",
-        "stat_boost": 35,
-        "control_loss_chance": 10,
-        "duration": 5,
-        "trigger": "manual",
-        "cooldown": 4
+        "description": "Increases ATK by 12% but reduces DEF by 5%",
+        "effect": "hollow_power",
+        "stat_boosts": {"attack": 12},
+        "stat_penalties": {"defense": -5},
+        "trigger": "passive"
+    },
+    "Ice Manipulation": {
+        "description": "Has 15% chance to freeze enemies, reducing their SPD",
+        "effect": "ice_control",
+        "status_chance": {"freeze": 15},
+        "trigger": "attack"
+    },
+    "Bankai Evolution": {
+        "description": "Increases ATK by 8% each turn, max 3 stacks",
+        "effect": "progressive_boost",
+        "stat_boost_per_turn": 8,
+        "max_stacks": 3,
+        "trigger": "turn_start"
+    },
+    "Senbonzakura": {
+        "description": "Attacks hit multiple times with 25% chance per petal",
+        "effect": "petal_storm",
+        "multi_hit_chance": 25,
+        "trigger": "attack"
+    },
+    "Perfect Hypnosis": {
+        "description": "Reduces opponent's accuracy by 15% through illusions",
+        "effect": "illusion",
+        "accuracy_debuff": 15,
+        "trigger": "battle_start"
+    },
+    "Ryujin Jakka": {
+        "description": "Fire attacks deal 10% more damage and burn enemies",
+        "effect": "flame_sword",
+        "damage_boost": 10,
+        "status_chance": {"burn": 30},
+        "trigger": "fire_attack"
+    },
+    "Battle Instinct": {
+        "description": "ATK increases by 8% each turn in combat",
+        "effect": "combat_growth",
+        "stat_boost_per_turn": 8,
+        "trigger": "turn_start"
+    },
+    "Segunda Etapa": {
+        "description": "Transforms to increase all stats by 10% when below 30% HP",
+        "effect": "second_release",
+        "stat_boosts": {"all": 10},
+        "hp_threshold": 30,
+        "trigger": "low_hp"
+    },
+    "Pantera": {
+        "description": "Increases ATK and SPD by 12% in beast form",
+        "effect": "beast_form",
+        "stat_boosts": {"attack": 12, "speed": 12},
+        "trigger": "passive"
+    },
+    "Alchemy": {
+        "description": "Can transmute battlefield elements for strategic advantage",
+        "effect": "transmutation",
+        "stat_boosts": {"sp_attack": 8},
+        "trigger": "passive"
+    },
+    "Soul Armor": {
+        "description": "Takes 15% less physical damage due to armor body",
+        "effect": "armor_body",
+        "damage_reduction": 15,
+        "trigger": "incoming_physical"
+    },
+    "Flame Alchemy": {
+        "description": "Fire attacks have 20% chance to cause burn damage",
+        "effect": "flame_transmutation",
+        "status_chance": {"burn": 20},
+        "trigger": "attack"
+    },
+    "Destruction Alchemy": {
+        "description": "Attacks ignore 10% of enemy DEF",
+        "effect": "defense_pierce",
+        "defense_ignore": 10,
+        "trigger": "attack"
+    },
+    "Philosopher's Stone": {
+        "description": "Regenerates 10% HP per turn and boosts alchemy",
+        "effect": "ultimate_alchemy",
+        "heal_per_turn": 10,
+        "stat_boosts": {"sp_attack": 10},
+        "trigger": "passive"
+    },
+    "Love-Love Fruit": {
+        "description": "25% chance to petrify enemies who attack her",
+        "effect": "petrification",
+        "petrify_chance": 25,
+        "trigger": "incoming_attack"
+    },
+    "Paw-Paw Fruit": {
+        "description": "Can repel attacks and teleport enemies away",
+        "effect": "repulsion",
+        "repel_chance": 20,
+        "damage_reduction": 10,
+        "trigger": "incoming_attack"
+    },
+    "Ope-Ope Fruit": {
+        "description": "Can manipulate space within Room and perform surgery",
+        "effect": "spatial_control",
+        "stat_boosts": {"sp_attack": 12},
+        "trigger": "passive"
+    },
+    "Magnet-Magnet Fruit": {
+        "description": "Can control metal objects and create magnetic fields",
+        "effect": "magnetism",
+        "stat_boosts": {"sp_attack": 10},
+        "trigger": "passive"
+    },
+    "Sonic Scythe": {
+        "description": "High-speed attacks with increased critical hit chance",
+        "effect": "sonic_speed",
+        "crit_chance": 15,
+        "stat_boosts": {"speed": 10},
+        "trigger": "passive"
+    },
+    "Phoenix Fruit": {
+        "description": "Regenerates 8% HP per turn and can fly",
+        "effect": "phoenix_regeneration",
+        "heal_per_turn": 8,
+        "trigger": "turn_end"
+    },
+    "Fire-Fire Fruit": {
+        "description": "Fire attacks deal 15% more damage and burn enemies",
+        "effect": "flame_body",
+        "damage_boost": 15,
+        "status_chance": {"burn": 25},
+        "trigger": "fire_attack"
+    },
+    "Wind Manipulation": {
+        "description": "Controls weather and wind currents",
+        "effect": "weather_control",
+        "stat_boosts": {"speed": 10, "sp_attack": 8},
+        "trigger": "passive"
+    },
+    "Mochi-Mochi Fruit": {
+        "description": "Future sight and sticky attacks",
+        "effect": "mochi_control",
+        "dodge_chance": 15,
+        "trigger": "passive"
+    },
+    "Lunarian Heritage": {
+        "description": "Takes 50% less damage when flames are active",
+        "effect": "flame_protection",
+        "damage_reduction": 25,
+        "trigger": "incoming_damage"
     },
     "One Punch": {
-        "description": "First serious attack has 50% chance to instantly KO enemy regardless of HP",
-        "effect": "one_punch",
-        "instant_ko_chance": 50,
+        "description": "Can defeat any enemy with a single serious punch",
+        "effect": "serious_punch",
+        "execute_chance": 15,
+        "hp_threshold": 35,
+        "trigger": "attack"
+    },
+    "Infinity": {
+        "description": "Cannot be touched by most attacks due to limitless technique",
+        "effect": "limitless",
+        "dodge_chance": 30,
+        "trigger": "incoming_attack"
+    },
+    "King of Curses": {
+        "description": "Devastating cleave and dismantle techniques",
+        "effect": "curse_king",
+        "stat_boosts": {"attack": 15, "sp_attack": 10},
+        "trigger": "passive"
+    },
+    "One For All": {
+        "description": "Symbol of Peace with incredible physical enhancement",
+        "effect": "inherited_power",
+        "stat_boosts": {"attack": 12, "speed": 8},
+        "trigger": "passive"
+    },
+    "Explosion": {
+        "description": "Nitroglycerin sweat creates powerful explosive attacks",
+        "effect": "explosive_sweat",
+        "damage_boost": 12,
+        "status_chance": {"burn": 20},
+        "trigger": "attack"
+    },
+    "Half-Cold Half-Hot": {
+        "description": "Dual ice and fire elemental powers",
+        "effect": "dual_element",
+        "stat_boosts": {"sp_attack": 10},
+        "status_chance": {"freeze": 15, "burn": 15},
+        "trigger": "attack"
+    },
+    "Star Platinum": {
+        "description": "Time stop ability and incredible precision",
+        "effect": "time_stop",
+        "accuracy_boost": 20,
+        "crit_chance": 10,
+        "trigger": "passive"
+    },
+    "The World": {
+        "description": "Time stop and vampire regeneration abilities",
+        "effect": "world_stop",
+        "heal_per_turn": 6,
+        "accuracy_boost": 15,
+        "trigger": "passive"
+    },
+    "Dragon Slayer": {
+        "description": "Fire dragon magic with incredible destructive power",
+        "effect": "dragon_magic",
+        "damage_boost": 15,
+        "stat_boosts": {"attack": 8},
+        "trigger": "fire_attack"
+    },
+    "Return by Death": {
+        "description": "Respawns at checkpoint when killed",
+        "effect": "death_return",
+        "revival_hp_percent": 100,
         "uses": 1,
-        "trigger": "serious_mode",
-        "cooldown": 0
+        "trigger": "on_death"
+    },
+    "Brachiosaurus Fruit": {
+        "description": "Dinosaur resilience with mechanical enhancements",
+        "effect": "armor_body",
+        "damage_reduction": 15,
+        "trigger": "incoming_physical"
+    },
+    "Shark Skin": {
+        "description": "Samehada-like absorption of enemy chakra/energy",
+        "effect": "damage_absorption",
+        "absorption_rate": 5,
+        "trigger": "incoming_damage"
+    },
+    "Explosive Clay": {
+        "description": "Explosive artistry causing blasts",
+        "effect": "explosive_sweat",
+        "damage_boost": 12,
+        "status_chance": {"burn": 10},
+        "trigger": "attack"
+    },
+    "Puppet Master": {
+        "description": "Control via puppets with multi-hit potential",
+        "effect": "control_and_multi_hit",
+        "control_chance": 15,
+        "trigger": "attack"
+    },
+    "Immortality": {
+        "description": "Revives once upon defeat",
+        "effect": "revival",
+        "revival_hp_percent": 50,
+        "uses": 1,
+        "trigger": "on_death"
+    },
+    "Five Hearts": {
+        "description": "Durability from multiple hearts",
+        "effect": "damage_reduction",
+        "damage_reduction": 10,
+        "trigger": "incoming_damage"
+    },
+    "Paper Ninjutsu": {
+        "description": "Body becomes paper; can avoid attacks",
+        "effect": "phase",
+        "phase_chance": 20,
+        "trigger": "incoming_attack"
+    },
+    "Plant Manipulation": {
+        "description": "Regeneration via plants",
+        "effect": "strong_regeneration",
+        "heal_per_turn": 6,
+        "trigger": "turn_end"
+    },
+    "Wood Style": {
+        "description": "Regeneration and defense from wood style",
+        "effect": "enhanced_regeneration",
+        "heal_per_turn": 6,
+        "stat_boosts": {"defense": 8},
+        "trigger": "passive"
+    },
+    "Professor": {
+        "description": "Master of many techniques",
+        "effect": "stat_boost",
+        "stat_boosts": {"sp_attack": 8},
+        "trigger": "passive"
+    },
+    "Lightning Armor": {
+        "description": "Lightning chakra armor boosts speed and power",
+        "effect": "stat_boost",
+        "stat_boosts": {"speed": 15, "attack": 10},
+        "trigger": "passive"
+    },
+    "Particle Style": {
+        "description": "Molecular disintegration that pierces defense",
+        "effect": "defense_pierce",
+        "defense_ignore": 15,
+        "trigger": "attack"
+    },
+    "Sun Breathing": {
+        "description": "Fire-nature breathing enhances flames",
+        "effect": "fire_enhancement",
+        "damage_boost": 10,
+        "trigger": "fire_attack"
+    },
+    "Water Breathing": {
+        "description": "Fluid defense reduces damage",
+        "effect": "damage_reduction",
+        "damage_reduction": 10,
+        "trigger": "incoming_damage"
+    },
+    "Flame Breathing": {
+        "description": "Flame forms empower attacks and burn",
+        "effect": "flame_sword",
+        "damage_boost": 12,
+        "status_chance": {"burn": 20},
+        "trigger": "fire_attack"
+    },
+    "Demon King": {
+        "description": "Demonic regeneration",
+        "effect": "strong_regeneration",
+        "heal_per_turn": 10,
+        "trigger": "turn_end"
+    },
+    "Moon Breathing": {
+        "description": "Moon style increases precision and lethality",
+        "effect": "crit_boost",
+        "crit_chance": 12,
+        "trigger": "passive"
+    },
+    "Destructive Death": {
+        "description": "Martial arts that grow fiercer each turn",
+        "effect": "combat_growth",
+        "stat_boost_per_turn": 6,
+        "trigger": "turn_start"
+    },
+    "Anti-Magic": {
+        "description": "Negates some effects; reduces damage",
+        "effect": "repulsion",
+        "repel_chance": 20,
+        "damage_reduction": 15,
+        "trigger": "incoming_attack"
+    },
+    "Wind Magic": {
+        "description": "Fast wind control improves speed and power",
+        "effect": "weather_control",
+        "stat_boosts": {"speed": 10, "sp_attack": 8},
+        "trigger": "passive"
+    },
+    "Dark Magic": {
+        "description": "Dark slashes that cut through space",
+        "effect": "defense_pierce",
+        "defense_ignore": 12,
+        "trigger": "attack"
+    },
+    "Sukuna Vessel": {
+        "description": "Power awakens at low HP",
+        "effect": "low_hp_boost",
+        "stat_boosts": {"all": 5},
+        "hp_threshold": 50,
+        "trigger": "low_hp"
+    },
+    "Hellflame": {
+        "description": "Intense flames empower attacks and burn",
+        "effect": "flame_body",
+        "damage_boost": 15,
+        "status_chance": {"burn": 30},
+        "trigger": "fire_attack"
+    },
+    "Gold Experience": {
+        "description": "Life energy enhances recovery and power",
+        "effect": "ultimate_alchemy",
+        "heal_per_turn": 5,
+        "stat_boosts": {"sp_attack": 8},
+        "trigger": "passive"
+    },
+    "Requip Magic": {
+        "description": "Adaptive gear boosts overall capability",
+        "effect": "stat_boost",
+        "stat_boosts": {"all": 5},
+        "trigger": "passive"
+    },
+    "Ice-Make Magic": {
+        "description": "Ice constructs can freeze foes",
+        "effect": "ice_control",
+        "status_chance": {"freeze": 15},
+        "trigger": "attack"
+    },
+    "Crash Magic": {
+        "description": "Crushes defenses with overwhelming power",
+        "effect": "defense_pierce",
+        "defense_ignore": 20,
+        "trigger": "attack"
+    },
+    "Cyborg Body": {
+        "description": "Reinforced body reduces incoming damage",
+        "effect": "armor_body",
+        "damage_reduction": 10,
+        "trigger": "incoming_damage"
+    },
+    "Monster Evolution": {
+        "description": "Grows stronger with each exchange",
+        "effect": "progressive_boost",
+        "stat_boost_per_turn": 6,
+        "trigger": "turn_start"
+    },
+    "Meteoric Burst": {
+        "description": "Finisher that executes weakened foes",
+        "effect": "execute",
+        "execute_chance": 20,
+        "hp_threshold": 30,
+        "trigger": "attack"
+    },
+    "Humanity's Strongest": {
+        "description": "Deadly precision and critical technique",
+        "effect": "accuracy_and_crit",
+        "accuracy_boost": 15,
+        "crit_chance": 10,
+        "trigger": "passive"
+    },
+    "Attack Titan": {
+        "description": "Power surges when wounded",
+        "effect": "low_hp_boost",
+        "stat_boosts": {"all": 10},
+        "hp_threshold": 50,
+        "trigger": "low_hp"
+    },
+    "Ackerman Blood": {
+        "description": "Battle instincts enhance speed and power",
+        "effect": "stat_boost",
+        "stat_boosts": {"attack": 8, "speed": 8},
+        "trigger": "passive"
+    },
+    "Armored Titan": {
+        "description": "Reduces incoming physical damage heavily",
+        "effect": "armor_body",
+        "damage_reduction": 20,
+        "trigger": "incoming_physical"
+    },
+    "Berserker Armor": {
+        "description": "Unleashes strength at the cost of HP",
+        "effect": "berserker",
+        "stat_boosts": {"attack": 12, "speed": 8},
+        "hp_cost_per_turn": 3,
+        "trigger": "passive"
+    },
+    "Femto": {
+        "description": "Reality-bending evasion",
+        "effect": "phase",
+        "phase_chance": 25,
+        "trigger": "incoming_attack"
+    },
+    "Full Counter": {
+        "description": "Reflects attacks back",
+        "effect": "teleport_counter",
+        "counter_chance": 40,
+        "trigger": "incoming_attack"
+    },
+    "Sunshine": {
+        "description": "Power rises toward its peak",
+        "effect": "progressive_boost",
+        "stat_boost_per_turn": 5,
+        "max_stacks": 8,
+        "trigger": "turn_start"
+    },
+    "Great Sage": {
+        "description": "Prediction enhances accuracy and evasion",
+        "effect": "precognition",
+        "dodge_chance": 15,
+        "accuracy_boost": 10,
+        "trigger": "passive"
+    },
+    "World-Class Magic": {
+        "description": "Overwhelming magical potency",
+        "effect": "curse_king",
+        "damage_boost": 15,
+        "stat_boosts": {"sp_attack": 10},
+        "trigger": "passive"
+    },
+    "Psychic Powers": {
+        "description": "Burst damage finishes weakened foes",
+        "effect": "execute",
+        "execute_chance": 15,
+        "hp_threshold": 20,
+        "trigger": "attack"
+    },
+    "Scientific Genius": {
+        "description": "Scientific precision improves accuracy",
+        "effect": "accuracy_boost",
+        "accuracy_boost": 20,
+        "trigger": "passive"
+    },
+    "Primate High School": {
+        "description": "Exceptional raw strength",
+        "effect": "stat_boost",
+        "stat_boosts": {"attack": 12},
+        "trigger": "passive"
+    },
+    "Death Note": {
+        "description": "Eliminates weakened targets",
+        "effect": "execute",
+        "execute_chance": 10,
+        "hp_threshold": 30,
+        "trigger": "attack"
+    },
+    "Deductive Reasoning": {
+        "description": "Predicts opponent actions",
+        "effect": "precognition",
+        "dodge_chance": 15,
+        "trigger": "passive"
+    },
+    "Kagune": {
+        "description": "Ghoul regeneration",
+        "effect": "strong_regeneration",
+        "heal_per_turn": 6,
+        "trigger": "turn_end"
+    },
+    "Ukaku Kagune": {
+        "description": "High-speed ranged kagune",
+        "effect": "accuracy_and_crit",
+        "accuracy_boost": 10,
+        "crit_chance": 10,
+        "trigger": "passive"
+    },
+    "Oni Heritage": {
+        "description": "Berserk power at a cost",
+        "effect": "berserker",
+        "stat_boosts": {"attack": 10},
+        "hp_cost_per_turn": 2,
+        "trigger": "passive"
+    },
+    "Ramen Master": {
+        "description": "Restorative cuisine",
+        "effect": "regeneration",
+        "heal_per_turn": 3,
+        "trigger": "turn_end"
+    },
+    "Rural Toughness": {
+        "description": "Hardy resilience",
+        "effect": "damage_reduction",
+        "damage_reduction": 8,
+        "trigger": "incoming_damage"
+    },
+    "Marine Training": {
+        "description": "Steadily improving fundamentals",
+        "effect": "progressive_boost",
+        "stat_boost_per_turn": 3,
+        "trigger": "turn_start"
+    },
+    "Mod Soul": {
+        "description": "Body-swapping agility",
+        "effect": "phase",
+        "phase_chance": 15,
+        "trigger": "incoming_attack"
+    },
+    "Cabbage Fury": {
+        "description": "Anger fuels power",
+        "effect": "low_hp_boost",
+        "stat_boosts": {"sp_attack": 10},
+        "hp_threshold": 50,
+        "trigger": "low_hp"
+    },
+    "Aera Magic": {
+        "description": "Flight enhances speed",
+        "effect": "stat_boost",
+        "stat_boosts": {"speed": 12},
+        "trigger": "passive"
+    },
+    "Splash": {
+        "description": "Mostly useless",
+        "effect": "none",
+        "trigger": "passive"
+    },
+    "Wolf Fang Fist": {
+        "description": "Rapid multi-hit combo",
+        "effect": "multi_hit",
+        "multi_hit_chance": 25,
+        "trigger": "attack"
+    },
+    "Bald Power": {
+        "description": "No hair distractions improves accuracy",
+        "effect": "accuracy_boost",
+        "accuracy_boost": 15,
+        "trigger": "passive"
+    },
+    "Cartoon Physics": {
+        "description": "Slapstick immunity",
+        "effect": "phase",
+        "phase_chance": 20,
+        "trigger": "incoming_attack"
     }
 }

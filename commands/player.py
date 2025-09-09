@@ -81,6 +81,266 @@ class ReleaseConfirmationView(discord.ui.View):
         await interaction.response.defer()
         self.stop()
 
+class InventoryView(discord.ui.View):
+    def __init__(self, ctx, items_by_id):
+        super().__init__(timeout=180.0)
+        self.ctx = ctx
+        self.user_id = ctx.author.id
+        self.display_name = ctx.author.display_name
+        self.items_by_id = items_by_id
+        self.category_filter = None  # 'tickets', 'xp_items', 'itembox', 'stat_boosters', None
+        self.rarity_filter = None    # 'Common','Rare','Epic','Mythical','Legendary'
+        self.stat_filter = None      # 'hp','attack','defense','sp_attack','sp_defense','speed'
+        self.page = 1
+        self.items_per_page = 10
+        # Build Select for tier (row 1)
+        options = [
+            discord.SelectOption(label='Common', value='Common', emoji='⚪', default=True),
+            discord.SelectOption(label='Rare', value='Rare', emoji='🟦'),
+            discord.SelectOption(label='Epic', value='Epic', emoji='🟪'),
+            discord.SelectOption(label='Mythical', value='Mythical', emoji='🟧'),
+            discord.SelectOption(label='Legendary', value='Legendary', emoji='🟨'),
+        ]
+        self.tier_select = discord.ui.Select(placeholder='Select Tier', min_values=1, max_values=1, options=options, row=1)
+        async def on_select(interaction: discord.Interaction):
+            if interaction.user.id != self.user_id:
+                return await interaction.response.send_message("This menu is not for you.", ephemeral=True)
+            value = self.tier_select.values[0]
+            self.rarity_filter = value
+            self.page = 1
+            await self.refresh(interaction)
+        self.tier_select.callback = on_select
+        self.add_item(self.tier_select)
+        self.update_controls()
+
+    def update_controls(self):
+        # Enable tier/stat controls only for boosters category
+        boosters_active = self.category_filter == 'stat_boosters'
+        self.tier_select.disabled = not boosters_active
+        # Stat filter buttons exist as children; toggle disabled by custom_id
+        for child in self.children:
+            if isinstance(child, discord.ui.Button) and child.custom_id and child.custom_id.startswith('stat:'):
+                child.disabled = not boosters_active
+
+    def _filtered_view(self):
+        # Create a fresh view instance and copy state, then remove unwanted controls
+        new_view = InventoryView(self.ctx, self.items_by_id)
+        new_view.category_filter = self.category_filter
+        new_view.rarity_filter = self.rarity_filter
+        new_view.stat_filter = self.stat_filter
+        new_view.page = self.page
+        new_view.update_controls()
+        boosters_active = new_view.category_filter == 'stat_boosters'
+        # Remove/keep components according to state
+        for child in list(new_view.children):
+            # Always remove stat buttons (requirement: remove stats button)
+            if isinstance(child, discord.ui.Button) and child.custom_id and child.custom_id.startswith('stat:'):
+                new_view.remove_item(child)
+            # Hide tier select unless boosters is active
+            if isinstance(child, discord.ui.Select):
+                if not boosters_active:
+                    new_view.remove_item(child)
+            # Remove pagination on Home screen (no lists there)
+            if isinstance(child, discord.ui.Button) and child.custom_id in ('inv:prev','inv:next'):
+                if new_view.category_filter is None:
+                    new_view.remove_item(child)
+        return new_view
+
+    async def start(self):
+        embed = await self.build_embed()
+        view = self._filtered_view()
+        await self.ctx.send(embed=embed, view=view)
+
+    async def interaction_check(self, interaction: discord.Interaction) -> bool:
+        if interaction.user.id != self.user_id:
+            await interaction.response.send_message("This inventory is not yours.", ephemeral=True)
+            return False
+        return True
+
+    async def build_entries(self):
+        # Pull diamonds and inventory rows
+        player = await get_player(self.user_id, self.display_name)
+        diamonds = player['diamonds']
+        async with aiosqlite.connect(DATABASE_PATH) as db:
+            db.row_factory = aiosqlite.Row
+            rows = await (await db.execute(
+                "SELECT id, item_id, quantity FROM player_inventory WHERE user_id = ? AND quantity > 0 ORDER BY item_id",
+                (self.user_id,)
+            )).fetchall()
+        entries = []
+        for r in rows:
+            meta = self.items_by_id.get(r['item_id']) or {'name': 'Unknown Item', 'category': 'other'}
+            entries.append({
+                'inv_id': r['id'], 'item_id': r['item_id'], 'quantity': r['quantity'],
+                'name': meta.get('name', 'Unknown Item'), 'category': meta.get('category', 'other'),
+                'rarity': meta.get('rarity'), 'stat': meta.get('stat'),
+            })
+        return diamonds, entries
+
+    def _chunk(self, lines):
+        chunks, cur, length = [], [], 0
+        for line in lines:
+            projected = length + (1 if cur else 0) + len(line)
+            if projected > 1024:
+                chunks.append("\n".join(cur)); cur = [line]; length = len(line)
+            else:
+                cur.append(line); length = projected
+        if cur: chunks.append("\n".join(cur))
+        return chunks
+
+    async def build_embed(self):
+        diamonds, entries = await self.build_entries()
+        if not entries and diamonds == 0:
+            return create_error_embed("Empty Inventory", "Your bag is empty. You have no items or diamonds.")
+        # Apply category filter
+        if self.category_filter:
+            entries = [e for e in entries if e['category'] == self.category_filter]
+        title = f"🎒 {self.display_name}'s Bag"
+        embed = discord.Embed(title=title, color=0x95a5a6)
+                # If boosters category: group by tier and stat
+        if self.category_filter == 'stat_boosters':
+            # Show prompt until a rarity is selected
+            if not self.rarity_filter:
+                embed.add_field(name="Select Rarity", value="Use the dropdown to view boosters by tier.", inline=False)
+                total_pages = 1
+                embed.set_footer(text=f"Page {self.page}/{total_pages}")
+            else:
+                booster_entries = [e for e in entries if e.get('rarity') == self.rarity_filter]
+                lines = [f"💪 **{e['name']}** x{e['quantity']}" for e in booster_entries]
+                total = len(lines)
+                start = (self.page - 1) * self.items_per_page
+                end = start + self.items_per_page
+                page_lines = lines[start:end]
+                for idx, chunk in enumerate(self._chunk(page_lines), start=1):
+                    name = f"{self.rarity_filter} Boosters" if idx == 1 else f"{self.rarity_filter} Boosters (Part {idx})"
+                    embed.add_field(name=name, value=chunk, inline=False)
+                total_pages = max(1, (total + self.items_per_page - 1) // self.items_per_page)
+                embed.set_footer(text=f"Page {self.page}/{total_pages} • Total Items: {total}")
+                # Toggle pagination button states
+                for child in self.children:
+                    if isinstance(child, discord.ui.Button) and child.custom_id in ('inv:prev','inv:next'):
+                        child.disabled = (child.custom_id == 'inv:prev' and self.page <= 1) or (child.custom_id == 'inv:next' and self.page >= total_pages)
+        else:
+            # Non-booster items: group and paginate lines
+            cat_emoji = {'tickets': '🎫', 'xp_items': '⭐', 'itembox': '📦', 'stat_boosters': '💪', 'other': '🧩'}
+            # Tickets view: show diamonds and tickets only
+            if self.category_filter == 'items':
+                embed.add_field(name="💎 Diamonds", value=str(diamonds), inline=False)
+
+                
+            lines = []
+            for e in entries:
+                # In All category, skip tickets and boosters
+                if self.category_filter is None and e['category'] in ('tickets', 'stat_boosters'):
+                    continue
+                if self.category_filter == 'items' and e['category'] not in ('tickets', 'itembox'):
+                    continue
+                
+                emoji = cat_emoji.get(e['category'], '🧩')
+                lines.append(f"{emoji} **{e['name']}** x{e['quantity']}\n   InvID: `{e['inv_id']}`")
+            total = len(lines)
+            if self.category_filter is None and total == 0:
+                embed.add_field(
+                    name="Inventory Home",
+                    value=(
+                        "Use the buttons below to navigate:\n"
+                        "• Tap 🎫 Tk to view Diamonds and Tickets\n"
+                        "• Tap 💪 Boost to view Stat Boosters by rarity (use the dropdown)"
+                    ),
+                    inline=False
+                )
+                total_pages = 1
+                embed.set_footer(text=f"Page 1/1 • Use Tk or Boost to view items")
+            else:
+                start = (self.page - 1) * self.items_per_page
+                end = start + self.items_per_page
+                page_lines = lines[start:end]
+                for idx, chunk in enumerate(self._chunk(page_lines), start=1):
+                    name = f"Items (Part {idx})" if idx > 1 else "Items"
+                    embed.add_field(name=name, value=chunk, inline=False)
+                total_pages = max(1, (total + self.items_per_page - 1) // self.items_per_page)
+                embed.set_footer(text=f"Page {self.page}/{total_pages} • Total Items: {total}")
+                # Toggle pagination button states
+                for child in self.children:
+                    if isinstance(child, discord.ui.Button) and child.custom_id in ('inv:prev','inv:next'):
+                        child.disabled = (child.custom_id == 'inv:prev' and self.page <= 1) or (child.custom_id == 'inv:next' and self.page >= total_pages)
+        # Update controls state
+        self.update_controls()
+        # Footer hint for active filters
+        filters = []
+        if self.category_filter: filters.append(f"Category: {self.category_filter}")
+        if self.rarity_filter: filters.append(f"Tier: {self.rarity_filter}")
+        if self.stat_filter: filters.append(f"Stat: {self.stat_filter}")
+        if filters:
+            embed.set_footer(text=(embed.footer.text + " • " if embed.footer and embed.footer.text else "") + " • ".join(filters))
+        return embed
+
+    async def refresh(self, interaction: discord.Interaction):
+        embed = await self.build_embed()
+        view = self._filtered_view()
+        await interaction.response.edit_message(embed=embed, view=view)
+
+    # Category buttons (Row 0) compact
+    @discord.ui.button(label='Home', style=discord.ButtonStyle.secondary, emoji='🏠', row=0)
+    async def cat_all(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.category_filter = None; self.rarity_filter = None; self.stat_filter = None; self.page = 1
+        await self.refresh(interaction)
+
+    @discord.ui.button(label='items', style=discord.ButtonStyle.secondary, emoji='🎫', row=0)
+    async def cat_tickets(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.category_filter = 'items'; self.rarity_filter = None; self.stat_filter = None; self.page = 1
+        await self.refresh(interaction)
+
+    
+    
+    @discord.ui.button(label='Boost', style=discord.ButtonStyle.secondary, emoji='💪', row=0)
+    async def cat_boost(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.category_filter = 'stat_boosters'; self.page = 1; self.rarity_filter = 'Common'
+        await self.refresh(interaction)
+
+    # Stat filter buttons (Row 2), compact labels
+    @discord.ui.button(label='HP', style=discord.ButtonStyle.primary, emoji='❤️', custom_id='stat:hp', row=2)
+    async def stat_hp(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.stat_filter = None if self.stat_filter == 'hp' else 'hp'
+        await self.refresh(interaction)
+
+    @discord.ui.button(label='ATK', style=discord.ButtonStyle.primary, emoji='⚔️', custom_id='stat:attack', row=2)
+    async def stat_atk(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.stat_filter = None if self.stat_filter == 'attack' else 'attack'
+        await self.refresh(interaction)
+
+    @discord.ui.button(label='DEF', style=discord.ButtonStyle.primary, emoji='🛡️', custom_id='stat:defense', row=2)
+    async def stat_def(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.stat_filter = None if self.stat_filter == 'defense' else 'defense'
+        await self.refresh(interaction)
+
+    @discord.ui.button(label='SpA', style=discord.ButtonStyle.primary, emoji='✨', custom_id='stat:sp_attack', row=3)
+    async def stat_spa(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.stat_filter = None if self.stat_filter == 'sp_attack' else 'sp_attack'
+        await self.refresh(interaction)
+
+    @discord.ui.button(label='SpD', style=discord.ButtonStyle.primary, emoji='🧱', custom_id='stat:sp_defense', row=3)
+    async def stat_spd(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.stat_filter = None if self.stat_filter == 'sp_defense' else 'sp_defense'
+        await self.refresh(interaction)
+
+    @discord.ui.button(label='SPD', style=discord.ButtonStyle.primary, emoji='🌀', custom_id='stat:speed', row=3)
+    async def stat_spe(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.stat_filter = None if self.stat_filter == 'speed' else 'speed'
+        await self.refresh(interaction)
+
+    # Pagination controls (Row 3) for non-boosters
+    @discord.ui.button(label='◀', style=discord.ButtonStyle.secondary, custom_id='inv:prev', row=4)
+    async def prev_page(self, interaction: discord.Interaction, button: discord.ui.Button):
+        if self.page > 1:
+            self.page -= 1
+        await self.refresh(interaction)
+
+    @discord.ui.button(label='▶', style=discord.ButtonStyle.secondary, custom_id='inv:next', row=4)
+    async def next_page(self, interaction: discord.Interaction, button: discord.ui.Button):
+        self.page += 1
+        await self.refresh(interaction)
+
 class PlayerCog(commands.Cog):
     def __init__(self, bot, ranks_data, characters_data, items_data):
         self.bot = bot
@@ -177,38 +437,19 @@ class PlayerCog(commands.Cog):
         await ctx.send(embed=embed)
 
     @commands.command(name='inv', aliases=['inventory', 'bag'])
-    async def view_inventory(self, ctx):
-        items_per_page = 10
-        async def get_page_data(page: int):
-            offset = (page - 1) * items_per_page
-            player_data = await get_player(ctx.author.id, ctx.author.name)
-            
-            async with aiosqlite.connect(DATABASE_PATH) as db:
-                db.row_factory = aiosqlite.Row
-                total_items = (await (await db.execute("SELECT COUNT(*) FROM player_inventory WHERE user_id = ? AND quantity > 0", (ctx.author.id,))).fetchone())[0]
-                
-                if total_items == 0 and player_data['diamonds'] == 0:
-                    return create_error_embed("Empty Inventory", "Your bag is empty. You have no items or diamonds."), 1
-
-                inventory_items = await (await db.execute("SELECT id, item_id, quantity FROM player_inventory WHERE user_id = ? AND quantity > 0 ORDER BY item_id LIMIT ? OFFSET ?", (ctx.author.id, items_per_page, offset))).fetchall()
-            
-            embed = discord.Embed(title=f"🎒 {ctx.author.display_name}'s Bag", color=0x95a5a6)
-            desc_parts = [f"💎 Diamonds: **{player_data['diamonds']}**"]
-            
-            item_texts = [
-                f"{'🎫' if self.items_by_id.get(item['item_id'], {}).get('category') == 'tickets' else '⭐' if self.items_by_id.get(item['item_id'], {}).get('category') == 'xp_items' else '📦' if self.items_by_id.get(item['item_id'], {}).get('category') == 'itembox' else '💪'} **{self.items_by_id.get(item['item_id'], {'name': 'Unknown Item'})['name']}** x{item['quantity']}\n   ID: `{item['id']}`" 
-                for item in inventory_items
-            ]
-            
-            if item_texts:
-                desc_parts.append("\n".join(item_texts))
-
-            embed.description = "\n\n".join(desc_parts)
-            
-            total_pages = max(1, (total_items + items_per_page - 1) // items_per_page)
-            embed.set_footer(text=f"Page {page}/{total_pages} • Total Items: {total_items}")
-            return embed, total_pages
-        await PaginatorView(ctx, get_page_data).start()
+    async def view_inventory(self, ctx, *args):
+        """Interactive inventory with category, tier, and stat filters."""
+        view = InventoryView(ctx, self.items_by_id)
+        # Optional initial category via args
+        valid_cats = {'tickets': 'tickets', 'ticket': 'tickets', 'tk': 'tickets',
+                      'xp': 'xp_items', 'xpitems': 'xp_items',
+                      'itembox': 'itembox', 'box': 'itembox', 'boxes': 'itembox',
+                      'boosters': 'stat_boosters', 'booster': 'stat_boosters'}
+        if args:
+            first = args[0].lower()
+            if first in valid_cats:
+                view.category_filter = valid_cats[first]
+        await view.start()
 
     @commands.command(name='setorder')
     async def set_order(self, ctx, order: str):

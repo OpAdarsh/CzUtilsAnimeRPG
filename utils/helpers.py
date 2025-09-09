@@ -1,6 +1,6 @@
 import json
 from datetime import datetime, timedelta
-from utils.constants import PULL_RATES
+from utils.constants import PULL_RATES, IV_TIERS
 from data import ITEMS
 
 # Pre-process items for faster lookups by ID, making it globally accessible
@@ -116,4 +116,59 @@ def calculate_character_stats(character, level, individual_ivs=None, equipped_it
 def calculate_xp_needed(level):
     """Calculate XP needed for the next level."""
     return level * 100 + 50
+
+# --- IV GENERATION HELPERS ---
+
+def iv_percentage_from_ivs(ivs: dict) -> float:
+    """Compute IV percentage from a dict with 6 IV values (hp_iv..speed_iv)."""
+    total_points = (
+        ivs.get('hp_iv', 0) + ivs.get('attack_iv', 0) + ivs.get('defense_iv', 0) +
+        ivs.get('sp_attack_iv', 0) + ivs.get('sp_defense_iv', 0) + ivs.get('speed_iv', 0)
+    )
+    return (total_points / 186.0) * 100.0
+
+
+def generate_ivs_from_percentage(iv_percentage: float) -> dict:
+    """Generate an IV spread matching a target percentage (approximate)."""
+    total_points = 186
+    target_points = int((iv_percentage / 100.0) * total_points)
+    ivs = [0] * 6
+    points_left = target_points
+    from random import randint
+    while points_left > 0:
+        idx = randint(0, 5)
+        if ivs[idx] < 31:
+            ivs[idx] += 1
+            points_left -= 1
+    return {
+        'hp_iv': ivs[0], 'attack_iv': ivs[1], 'defense_iv': ivs[2],
+        'sp_attack_iv': ivs[3], 'sp_defense_iv': ivs[4], 'speed_iv': ivs[5]
+    }
+
+
+def generate_ivs_in_range(min_percent: float, max_percent: float):
+    """Generate an IV spread with percentage chosen uniformly in [min_percent, max_percent].
+    Returns (iv_dict, iv_percentage).
+    """
+    import random as _random
+    target_percentage = _random.uniform(min_percent, max_percent)
+    ivs = generate_ivs_from_percentage(target_percentage)
+    return ivs, iv_percentage_from_ivs(ivs)
+
+
+def generate_ivs_weighted():
+    """Generate an IV spread based on IV_TIERS weighted chances. Returns (iv_dict, iv_percentage)."""
+    import random as _random
+    rand = _random.random() * 100
+    cumulative = 0.0
+    min_p = None
+    max_p = None
+    for tier in IV_TIERS:
+        cumulative += float(tier.get('chance', 0))
+        if rand <= cumulative:
+            min_p, max_p = tier['range']
+            break
+    if min_p is None or max_p is None:
+        min_p, max_p = (10.0, 48.99)
+    return generate_ivs_in_range(min_p, max_p)
 

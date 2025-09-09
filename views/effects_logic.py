@@ -1,4 +1,5 @@
 import random
+from utils.battle_log_formatter import BattleLogFormatter as LogFormatter
 
 # Stat stages determine the multiplier for in-battle stat changes.
 # A stage of +1 is a 20% boost, +2 is 50%, up to +100% at +4.
@@ -9,13 +10,12 @@ STAT_STAGE_MULTIPLIERS = {
 }
 
 # Maps status conditions to ability keywords that grant immunity.
-# The keys in the ability string will be checked (case-insensitive).
 IMMUNITY_MAP = {
     'burn': ['magma', 'flame', 'fire'],
     'freeze': ['ice'],
     'paralyze': ['lightning', 'gum-gum'],
-    'sleep': [], # No immunities for sleep have been defined yet
-    'poison': ['cyborg', 'steel'] # Example immunities for poison
+    'sleep': [], 
+    'poison': ['cyborg', 'steel']
 }
 
 def apply_attack_effect(attacker, defender, move):
@@ -25,114 +25,109 @@ def apply_attack_effect(attacker, defender, move):
     Returns a log message string if an effect was applied, otherwise None.
     """
     effect_data = move.get("effect")
-    if not effect_data:
+    if not effect_data or effect_data.get("type") in [None, "none"]:
         return None
 
-    effect_type = effect_data.get("type")
-    # Safely ignore moves with no intended effect
-    if effect_type is None or effect_type == "none":
-        return None
-
-    # Check if the effect triggers based on its chance
     if random.randint(1, 100) > effect_data.get("chance", 100):
         return None
 
-    # --- Buffs and Debuffs ---
+    effect_type = effect_data.get("type")
+    attacker_char, defender_char = attacker.active_character, defender.active_character
+    attacker_name = attacker.member.display_name if hasattr(attacker.member, 'display_name') else str(attacker.member)
+    defender_name = defender.member.display_name if hasattr(defender.member, 'display_name') else str(defender.member)
+
     if effect_type in ["buff", "debuff"]:
-        target = attacker if effect_type == "buff" else defender
-        stats_to_change = effect_data.get("stat")
+        target_char = attacker_char if effect_type == "buff" else defender_char
+        target_name = attacker_name if effect_type == "buff" else defender_name
+        stats_to_change = effect_data.get("stat", [])
         if not isinstance(stats_to_change, list):
-            stats_to_change = [stats_to_change] # Allow for single or multiple stat changes
+            stats_to_change = [stats_to_change]
 
         stages = effect_data.get("stages", 0)
         log_messages = []
         
         for stat in stats_to_change:
-            # Ignore non-standard stats like 'hp' for stage changes
-            if stat in target.stat_stages:
-                original_stage = target.stat_stages[stat]
-                target.stat_stages[stat] = max(-4, min(4, original_stage + stages))
-                
-                if target.stat_stages[stat] != original_stage:
-                    change = "rose" if stages > 0 else "fell"
-                    log_messages.append(f"{target.name}'s {stat.replace('_', ' ')} {change}!")
+            if stat in target_char.stat_stages:
+                original_stage = target_char.stat_stages[stat]
+                target_char.stat_stages[stat] = max(-4, min(4, original_stage + stages))
+                if target_char.stat_stages[stat] != original_stage:
+                    log_messages.append(LogFormatter.format_stat_change(target_name, target_char.name, stat, stages, is_buff=(stages > 0)))
         
-        return "✨ " + " ".join(log_messages) if log_messages else None
+        return " ".join(log_messages) if log_messages else None
     
-    # --- Status Conditions ---
     elif effect_type == "status":
         status = effect_data.get("status")
-        ability_text = defender.base_data.get("Ability", "").lower()
+        ability_text = defender_char.base_data.get("Ability", "").lower()
         is_immune = any(keyword in ability_text for keyword in IMMUNITY_MAP.get(status, []))
 
-        if defender.status_condition is None and not is_immune:
-            defender.status_condition = status
-            if status in ['burn', 'paralyze', 'poison']:
-                defender.status_duration = 2
-            elif status == 'freeze':
-                defender.status_duration = random.randint(1, 2)
-            elif status == 'sleep':
-                defender.status_duration = random.randint(1, 3)
-            return f"❗ {defender.name} was afflicted with {status}!"
+        if defender_char.status_condition is None and not is_immune:
+            defender_char.status_condition = status
+            if status in ['burn', 'paralyze', 'poison']: defender_char.status_duration = 2
+            elif status == 'freeze': defender_char.status_duration = random.randint(1, 2)
+            elif status == 'sleep': defender_char.status_duration = random.randint(1, 3)
+            return LogFormatter.format_status_inflicted(defender_name, defender_char.name, status)
 
-    # --- Healing ---
     elif effect_type == "heal":
-        heal_amount = int(attacker.max_hp * (effect_data.get("amount", 0) / 100))
-        if attacker.current_hp < attacker.max_hp:
-            attacker.current_hp = min(attacker.max_hp, attacker.current_hp + heal_amount)
-            return f"💚 {attacker.name} healed for {heal_amount} HP!"
+        heal_amount = int(attacker_char.max_hp * (effect_data.get("amount", 0) / 100))
+        if attacker_char.current_hp < attacker_char.max_hp:
+            attacker_char.current_hp = min(attacker_char.max_hp, attacker_char.current_hp + heal_amount)
+            return LogFormatter.format_healing(attacker_name, attacker_char.name, heal_amount)
 
     return None
 
-def check_can_attack(character):
+def check_can_attack(player):
     """
     Checks if a character can attack based on their status condition.
     Returns (can_attack: bool, log_message: str).
     """
+    character = player.active_character
+    trainer_name = player.member.display_name if hasattr(player.member, 'display_name') else str(player.member)
+
     if character.status_condition == 'freeze':
         character.status_duration -= 1
         if character.status_duration < 0:
             character.status_condition = None
-            return True, f"🧊 {character.name} broke free from the ice!"
-        return False, f"🧊 {character.name} is frozen solid!"
+            return True, LogFormatter.format_status_recovery(trainer_name, character.name, "freeze")
+        return False, f"🧊 {trainer_name}'s {character.name} is frozen solid!"
     
     if character.status_condition == 'sleep':
         character.status_duration -= 1
         if character.status_duration < 0:
             character.status_condition = None
-            return True, f"💤 {character.name} woke up!"
-        return False, f"💤 {character.name} is fast asleep."
+            return True, f"💤 {trainer_name}'s {character.name} woke up!"
+        return False, f"💤 {trainer_name}'s {character.name} is fast asleep."
 
     if character.status_condition == 'paralyze':
         if random.randint(1, 100) <= 25:
-            return False, f"⚡ {character.name} is fully paralyzed and can't move!"
+            return False, f"⚡ {trainer_name}'s {character.name} is fully paralyzed and can't move!"
 
     return True, ""
 
-def process_end_of_turn_status(character):
+def process_end_of_turn_status(player):
     """
     Applies end-of-turn effects like burn or poison damage.
     Returns a log message if an effect was applied.
     """
+    character = player.active_character
+    trainer_name = player.member.display_name if hasattr(player.member, 'display_name') else str(player.member)
+
     if character.current_hp <= 0:
         return None
 
+    log_msg = None
     if character.status_condition == 'burn':
-        damage = int(character.max_hp * 0.0625) # Standard 1/16th burn damage
+        damage = int(character.max_hp * 0.0625)
         character.current_hp = max(0, character.current_hp - damage)
-        log_msg = f"🔥 {character.name} took {damage} damage from its burn!"
-        character.status_duration -= 1
-        if character.status_duration < 0:
-            character.status_condition = None
-        return log_msg
+        log_msg = LogFormatter.format_status_damage(trainer_name, character.name, "burn", damage)
     
     if character.status_condition == 'poison':
-        damage = int(character.max_hp * 0.0625) # Same damage as burn for now
+        damage = int(character.max_hp * 0.0625)
         character.current_hp = max(0, character.current_hp - damage)
-        log_msg = f"🤢 {character.name} took {damage} damage from poison!"
+        log_msg = LogFormatter.format_status_damage(trainer_name, character.name, "poison", damage)
+        
+    if character.status_condition in ['burn', 'poison']:
         character.status_duration -= 1
         if character.status_duration < 0:
             character.status_condition = None
-        return log_msg
-        
-    return None
+
+    return log_msg

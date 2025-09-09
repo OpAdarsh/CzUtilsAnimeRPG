@@ -5,7 +5,7 @@ import string
 import discord
 import os
 
-from utils.helpers import calculate_xp_needed, get_character_by_id
+from utils.helpers import calculate_xp_needed, get_character_by_id, generate_ivs_in_range
 from utils.embeds import create_success_embed
 from utils.constants import (
     CHAT_XP_COOLDOWN, MIN_CHAT_XP, MAX_CHAT_XP, TRADE_COOLDOWN, 
@@ -40,13 +40,17 @@ async def init_databases():
                 rank_points INTEGER DEFAULT 0, last_pull TEXT, pull_cooldown INTEGER DEFAULT 300, 
                 selected_character INTEGER, created_at TEXT, updated_at TEXT, 
                 collection_sort_order TEXT DEFAULT 'number', character_count INTEGER DEFAULT 0, 
-                last_daily TEXT, daily_streak INTEGER DEFAULT 0, last_chat_xp TEXT, last_trade TEXT
+                last_daily TEXT, daily_streak INTEGER DEFAULT 0, last_chat_xp TEXT, last_trade TEXT, vote_reminder
             )
         ''')
         # Add columns for XP Booster safely
         await _add_column_if_not_exists(db, "players", "xp_boost_active INTEGER DEFAULT 0")
         await _add_column_if_not_exists(db, "players", "xp_boost_multiplier REAL DEFAULT 1.0")
         await _add_column_if_not_exists(db, "players", "xp_boost_ends_at TEXT")
+       
+        # Add columns for Voting
+        await _add_column_if_not_exists(db, "players", "last_vote TEXT")
+        await _add_column_if_not_exists(db, "players", "vote_streak INTEGER DEFAULT 0")
 
         # --- NEW: Banned Users Table ---
         await db.execute('''
@@ -85,6 +89,22 @@ async def init_databases():
         await db.execute('CREATE TABLE IF NOT EXISTS player_teams (id INTEGER PRIMARY KEY, user_id INTEGER, slot INTEGER, character_id INTEGER, UNIQUE(user_id, slot), FOREIGN KEY (character_id) REFERENCES player_characters(id) ON DELETE CASCADE)')
         await db.execute('CREATE TABLE IF NOT EXISTS battle_history (id INTEGER PRIMARY KEY, user_id INTEGER, opponent_character TEXT, result TEXT, coins_earned INTEGER, xp_earned INTEGER, battle_date TEXT)')
         await db.execute('''
+            CREATE TABLE IF NOT EXISTS giveaways (
+                id TEXT PRIMARY KEY,
+                guild_id INTEGER,
+                channel_id INTEGER,
+                message_id INTEGER,
+                creator_id INTEGER,
+                prize_type TEXT,
+                prize_data TEXT,
+                prize_description TEXT,
+                end_time TEXT,
+                entrants TEXT,
+                is_active INTEGER DEFAULT 1,
+                created_at TEXT
+            )
+        ''')
+        await db.execute('''
             CREATE TABLE IF NOT EXISTS player_character_movesets (
                 pc_id INTEGER PRIMARY KEY, move_1 TEXT, move_2 TEXT, move_3 TEXT, move_4 TEXT,
                 FOREIGN KEY (pc_id) REFERENCES player_characters(id) ON DELETE CASCADE
@@ -92,6 +112,43 @@ async def init_databases():
         ''')
         await db.commit()
     print("✅ Main database initialized/updated successfully!")
+
+    async with aiosqlite.connect(DATABASE_PATH) as db:
+        await db.execute('''
+            CREATE TABLE IF NOT EXISTS tournaments (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                guild_id INTEGER NOT NULL,
+                registration_channel_id INTEGER,
+                registration_ends_at TEXT NOT NULL,
+                status TEXT NOT NULL, -- 'registering', 'generating', 'running', 'finished'
+                current_round INTEGER DEFAULT 0
+            )
+        ''')
+        await db.execute('''
+            CREATE TABLE IF NOT EXISTS tournament_participants (
+                tournament_id INTEGER,
+                user_id INTEGER,
+                is_eliminated INTEGER DEFAULT 0,
+                PRIMARY KEY (tournament_id, user_id),
+                FOREIGN KEY (tournament_id) REFERENCES tournaments(id)
+            )
+        ''')
+        await db.execute('''
+            CREATE TABLE IF NOT EXISTS tournament_matches (
+                match_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                tournament_id INTEGER,
+                round INTEGER,
+                player1_id INTEGER,
+                player2_id INTEGER,
+                winner_id INTEGER,
+                thread_id INTEGER,
+                status TEXT NOT NULL, -- 'pending', 'active', 'finished'
+                FOREIGN KEY (tournament_id) REFERENCES tournaments(id)
+            )
+        ''')
+        await db.commit()
+    print("✅ Main database (including tournament tables) initialized/updated successfully!")
+    
 
     async with aiosqlite.connect(MARKET_DB_PATH) as db:
         await db.execute('''
@@ -171,13 +228,7 @@ async def clear_and_regenerate_premium_shop(characters_data, items_data):
     """Wipes and creates a new stock for the premium shop with characters and items."""
     
     def generate_ivs(min_iv_percent, max_iv_percent):
-        iv_percentage = random.uniform(min_iv_percent, max_iv_percent)
-        target_total = int((iv_percentage / 100) * 186)
-        ivs = [0] * 6; points_left = target_total
-        while points_left > 0:
-            idx = random.randint(0, 5)
-            if ivs[idx] < 31: ivs[idx] += 1; points_left -= 1
-        return {'hp_iv': ivs[0], 'attack_iv': ivs[1], 'defense_iv': ivs[2], 'sp_attack_iv': ivs[3], 'sp_defense_iv': ivs[4], 'speed_iv': ivs[5]}, iv_percentage
+        return generate_ivs_in_range(min_iv_percent, max_iv_percent)
 
     def get_char_price(iv_percentage):
         for iv_threshold, price in sorted(PREMIUM_SHOP_PRICES.items(), reverse=True):

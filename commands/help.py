@@ -59,7 +59,7 @@ class HelpView(discord.ui.View):
         embed.add_field(name="`!daily`", value="Claim your daily coins and diamonds.", inline=False)
         embed.add_field(name="`!profile [@user]`", value="View your (or another player's) simplified profile.", inline=False)
         embed.add_field(name="`!balance`", value="Check your coin and diamond balances.", inline=False)
-        embed.add_field(name="`!vote`", value="Get a link to vote for the bot and earn rewards.", inline=False)
+        embed.add_field(name="`!vote`", value="Claim rewards for voting on top.gg. Maintain a streak for better rewards! Rewards and a reminder option are sent to your DMs.", inline=False)
         return embed
 
     def create_collection_embed(self):
@@ -67,7 +67,7 @@ class HelpView(discord.ui.View):
         embed.add_field(name="`!col`", value="View your personal character collection.", inline=False)
         embed.add_field(name="`!select <id>`", value="Sets a character as your active one for chat XP and some commands.", inline=False)
         embed.add_field(name="`!info [id/'latest'/0]`", value="View details for your active, a specific, or your latest character.", inline=False)
-        embed.add_field(name="`!list [id/name]`", value="View the index of all characters, or look up a specific one by ID or name.", inline=False)
+        embed.add_field(name="`!list` / `!charinfo [id/name]`", value="View the index of all characters, or look up a specific one by ID or name.", inline=False)
         embed.add_field(name="`!setorder <type>`", value="Set the default sort order for your collection (`number`, `iv`, `level`, `rarity`, `id`).", inline=False)
         embed.add_field(name="`!rearrange`", value="Clean up your character numbering after selling or releasing.", inline=False)
         embed.add_field(name="`!release <id>` or `!release [filters]`", value="Release characters for coins. Example: `!r --iv < 50`.", inline=False)
@@ -157,4 +157,3 @@ class HelpCog(commands.Cog):
 
 async def setup(bot):
     await bot.add_cog(HelpCog(bot))
-

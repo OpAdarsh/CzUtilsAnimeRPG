@@ -14,7 +14,7 @@ from db_manager import (
     init_databases, ban_user, unban_user
 )
 from utils.embeds import create_success_embed, create_error_embed
-from utils.helpers import get_character_by_id
+from utils.helpers import get_character_by_id, generate_ivs_from_percentage
 
 class ConfirmationView(discord.ui.View):
     """A simple view for confirming a dangerous action."""
@@ -132,15 +132,7 @@ class AdminCog(commands.Cog):
 
     # --- Player Data Management ---
     def generate_ivs_from_percentage(self, iv_percentage: float):
-        total_points = 186
-        target_points = int((iv_percentage / 100) * total_points)
-        ivs = [0] * 6
-        while target_points > 0:
-            idx = random.randint(0, 5)
-            if ivs[idx] < 31:
-                ivs[idx] += 1
-                target_points -= 1
-        return {'hp_iv': ivs[0], 'attack_iv': ivs[1], 'defense_iv': ivs[2], 'sp_attack_iv': ivs[3], 'sp_defense_iv': ivs[4], 'speed_iv': ivs[5]}
+        return generate_ivs_from_percentage(iv_percentage)
 
     @commands.command(name='addbal')
     async def add_balance(self, ctx, member: discord.Member, amount: int):

@@ -4,7 +4,7 @@ import random
 import aiosqlite
 from db_manager import DATABASE_PATH, get_player, can_pull, set_pull_cooldown
 from utils.embeds import create_pull_embed, create_error_embed
-from utils.helpers import format_time
+from utils.helpers import format_time, generate_ivs_weighted
 # Import all necessary constants, including the new IV_TIERS list
 from utils.constants import PULL_RATES, PULL_COIN_REWARDS, IV_TIERS
 
@@ -107,8 +107,7 @@ class PullCog(commands.Cog):
         
         # Generate random level and IVs using the weighted method
         level = random.randint(1, 30)
-        individual_ivs = self.generate_weighted_ivs()
-        iv_percentage = (sum(individual_ivs.values()) / 186) * 100
+        individual_ivs, iv_percentage = generate_ivs_weighted()
         
         new_char_number = player['character_count'] + 1
         coins_earned = PULL_COIN_REWARDS.get(selected_rarity, 0)
@@ -133,50 +132,10 @@ class PullCog(commands.Cog):
         return character_base, selected_rarity, coins_earned, level, iv_percentage, individual_ivs
 
     def generate_weighted_ivs(self):
-        """
-        Generates a set of 6 IVs based on a weighted distribution from constants.py,
-        making high IVs much rarer.
-        """
-        rand = random.random() * 100
-        min_p, max_p = None, None
-
-        # Determine the IV percentage range by checking each tier's chance
-        cumulative_chance = 0
-        for tier in IV_TIERS:
-            cumulative_chance += tier['chance']
-            if rand <= cumulative_chance:
-                min_p, max_p = tier['range']
-                break
-        
-        if min_p is None or max_p is None:
-            # Fallback in case the chances in constants don't add up to 100
-            min_p, max_p = (10.0, 48.99)
-
-        # Calculate the target total IV points from the chosen percentage range
-        target_percentage = random.uniform(min_p, max_p)
-        target_total_points = int((target_percentage / 100) * 186) # 186 is max possible (31 * 6)
-
-        ivs = [0] * 6
-        points_to_distribute = target_total_points
-        
-        # Distribute the total points among the 6 IV stats
-        # This loop ensures points are spread out without exceeding the 31 cap per stat
-        while points_to_distribute > 0:
-            # Find which stats are not yet maxed out
-            available_indices = [i for i, v in enumerate(ivs) if v < 31]
-            if not available_indices:
-                break # Stop if all stats are somehow maxed but points remain
-            
-            # Add a point to a random non-maxed stat
-            idx_to_increment = random.choice(available_indices)
-            ivs[idx_to_increment] += 1
-            points_to_distribute -= 1
-
-        random.shuffle(ivs)
-        return {
-            'hp_iv': ivs[0], 'attack_iv': ivs[1], 'defense_iv': ivs[2], 
-            'sp_attack_iv': ivs[3], 'sp_defense_iv': ivs[4], 'speed_iv': ivs[5]
-        }
+        """Deprecated: use utils.helpers.generate_ivs_weighted instead."""
+        from utils.helpers import generate_ivs_weighted as _gen
+        ivs, _ = _gen()
+        return ivs
 
 
     @pull_character.error
